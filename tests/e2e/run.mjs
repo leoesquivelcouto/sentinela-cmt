@@ -11,7 +11,8 @@ import { chromium } from 'playwright-core';
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cmt-e2e-'));
 const PORTA = 4173;
-const BASE = `http://localhost:${PORTA}/sentinela-cmt`;
+const REMOTO = process.env.E2E_URL?.replace(/\/$/, '');
+const BASE = REMOTO ?? `http://localhost:${PORTA}/sentinela-cmt`;
 const { firebaseConfig } = await import('../../web/src/firebase-config.ts');
 const carimbo = Date.now().toString(36);
 const EMAIL_A = `e2e.a.${carimbo}@example.com`, EMAIL_B = `e2e.b.${carimbo}@example.com`, SENHA = 'senha-e2e-local';
@@ -31,11 +32,15 @@ async function passo(nome, fn) {
 }
 const esperar = (c, m) => { if (!c) throw new Error(m); };
 
-const servidor = spawn(process.execPath, [path.join(raiz, 'node_modules/vite/bin/vite.js'), 'preview', '--config', 'web/vite.config.ts', '--port', String(PORTA), '--strictPort'], { cwd: raiz, stdio: ['ignore', 'pipe', 'pipe'] });
+let servidor = null;
+if (!REMOTO) {
+servidor = spawn(process.execPath, [path.join(raiz, 'node_modules/vite/bin/vite.js'), 'preview', '--config', 'web/vite.config.ts', '--port', String(PORTA), '--strictPort'], { cwd: raiz, stdio: ['ignore', 'pipe', 'pipe'] });
 let logs = '';
 servidor.stdout.on('data', d => (logs += d)); servidor.stderr.on('data', d => (logs += d));
 for (let i = 0; i < 80 && !logs.includes('Local'); i++) await new Promise(r => setTimeout(r, 200));
 if (!logs.includes('Local')) { console.error(logs); process.exit(1); }
+
+}
 
 process.on('unhandledRejection', () => {});
 const canal = process.env.NAVEGADOR ?? 'msedge';
@@ -44,9 +49,9 @@ const ctx = await nav.newContext({ viewport: { width: 1360, height: 900 }, accep
 await ctx.addInitScript(() => { try { localStorage.setItem('sentinela-teste', '1'); } catch {} });
 const p = await ctx.newPage();
 const errosConsole = [];
-p.on('console', m => { if (m.type() === 'error' && !/401|Não autenticado|Faça login/.test(m.text())) errosConsole.push(m.text()); });
+p.on('console', m => { if (m.type() === 'error' && !/401|Não autenticado|Faça login/.test(m.text()) && !(REMOTO && /status of 404/.test(m.text()))) errosConsole.push(m.text()); });
 p.on('pageerror', e => errosConsole.push(e.message));
-p.on('response', r => { if (r.status() >= 400 && !r.url().includes('googleapis.com')) errosConsole.push(`${r.status()} ${r.url()}`); });
+p.on('response', r => { if (r.status() >= 400 && !r.url().includes('googleapis.com') && !(REMOTO && r.status() === 404 && r.request().resourceType() === 'document')) errosConsole.push(`${r.status()} ${r.url()}`); });
 
 try {
   await passo('cadastro cria conta e abre o painel', async () => {
@@ -190,7 +195,7 @@ try {
     esperar(r.status() === 200 && (r.headers()['content-type'] ?? '').includes('pdf'), 'download da prova falhou');
     const m = await api(p, 'GET', '/api/biblioteca');
     let falhas = 0;
-    for (const a of m.arquivos) { const rr = await p.request.head('http://localhost:' + PORTA + a.url); if (rr.status() !== 200) falhas++; }
+    for (const a of m.arquivos) { const rr = await p.request.head(new URL(BASE).origin + a.url); if (rr.status() !== 200) falhas++; }
     esperar(falhas === 0, `${falhas} arquivos da biblioteca não abrem`);
     await p.getByRole('button', { name: 'Ver' }).first().click();
     await p.locator('iframe').waitFor();
@@ -276,7 +281,7 @@ try {
   await passo('sem erros de JavaScript no console', async () => { esperar(errosConsole.length === 0, errosConsole.slice(0, 3).join(' | ')); });
 } finally {
   await nav.close();
-  servidor.kill();
+  servidor?.kill();
 }
 const falhas = resultados.filter(r => !r.ok);
 fs.writeFileSync(path.join(capturas, 'resultado.json'), JSON.stringify(resultados, null, 1));
