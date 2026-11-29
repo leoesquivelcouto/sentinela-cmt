@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, ChevronLeft, History, Link2, NotebookPen, Rotate
 import { useApp } from '../store.tsx';
 import { get, post } from '../api.ts';
 import { QuestaoView } from '../components/Questao.tsx';
-import { SeloOrigem, Vazio, dataHora, duracao } from '../components/ui.tsx';
+import { SeloOrigem, Vazio, dataHora, duracao, useClasseCorpo, useMovel } from '../components/ui.tsx';
 import { isSimulavel, type Resposta } from '../../../shared/types.ts';
 import { respostaCompleta } from '../../../shared/grading.ts';
 import { SEQ_KEY } from './Questoes.tsx';
@@ -21,6 +21,7 @@ export default function QuestaoPagina({ contexto = 'pratica' }: { contexto?: 'pr
   const [hist, setHist] = useState<any[]>([]);
   const [nota, setNota] = useState('');
   const inicio = useRef(Date.now());
+  const movel = useMovel();
   const seq: string[] = useMemo(() => { try { return JSON.parse(sessionStorage.getItem(SEQ_KEY) ?? '[]'); } catch { return []; } }, [id]);
   const pos = seq.indexOf(id ?? '');
   const ant = pos > 0 ? seq[pos - 1] : null;
@@ -70,19 +71,35 @@ export default function QuestaoPagina({ contexto = 'pratica' }: { contexto?: 'pr
 
   return (
     <>
-      <div className="linha entre" style={{ margin: '16px 0' }}>
+      <AcaoFixaClasse ativa={movel && simul} />
+      {pos >= 0 && seq.length > 1 && <div className="progresso-fino" aria-hidden><span style={{ width: `${((pos + 1) / seq.length) * 100}%` }} /></div>}
+      <div className="linha entre" style={{ margin: '14px 0', flexWrap: 'nowrap' }}>
         <button className="btn btn-fantasma btn-p" onClick={() => nav(-1)}><ChevronLeft size={16} />Voltar</button>
-        <div className="linha">
-          {pos >= 0 && <span className="mini suave">{pos + 1} de {seq.length}</span>}
-          <button className="btn btn-sec btn-icone" disabled={!ant} onClick={() => ant && nav(`${base}${ant}`)} aria-label="Questão anterior" title="Anterior (←)"><ArrowLeft size={17} /></button>
-          <button className="btn btn-sec btn-icone" disabled={!prox} onClick={() => prox && nav(`${base}${prox}`)} aria-label="Próxima questão" title="Próxima (→)"><ArrowRight size={17} /></button>
+        <div className="linha" style={{ flexWrap: 'nowrap' }}>
+          {pos >= 0 && <span className="mini suave numero" style={{ fontSize: 14 }}>{pos + 1} <span className="suave">de</span> {seq.length}</span>}
+          <button className="btn btn-sec btn-icone so-desktop" disabled={!ant} onClick={() => ant && nav(`${base}${ant}`)} aria-label="Questão anterior" title="Anterior (←)"><ArrowLeft size={17} /></button>
+          <button className="btn btn-sec btn-icone so-desktop" disabled={!prox} onClick={() => prox && nav(`${base}${prox}`)} aria-label="Próxima questão" title="Próxima (→)"><ArrowRight size={17} /></button>
           <button className={`btn btn-sec btn-icone ${fav ? 'ativo' : ''}`} onClick={() => alternarFavorito(q.id)} aria-pressed={fav} aria-label={fav ? 'Remover dos favoritos' : 'Favoritar'} title="Favoritar (F)"><Star size={17} fill={fav ? 'currentColor' : 'none'} /></button>
         </div>
       </div>
       <div className="resolver">
         <div>
           <QuestaoView q={q} textos={textos} modo="livre" resposta={resposta} onResposta={revelado ? undefined : setResposta} revelado={revelado || !simul} teclado={!revelado} />
-          {simul && (
+          {simul && movel && (
+            <div className="acao-fixa">
+              <button className="btn btn-sec btn-icone" disabled={!ant} onClick={() => ant && nav(`${base}${ant}`)} aria-label="Questão anterior"><ArrowLeft size={18} /></button>
+              {!revelado ? (
+                <button className="btn btn-primario crescer" disabled={resposta == null || enviando || (Array.isArray(resposta) && !resposta.some(Boolean))} onClick={responder}><Send size={17} />{enviando ? 'Enviando…' : 'Responder'}</button>
+              ) : (
+                <>
+                  <button className="btn btn-sec crescer" onClick={() => { setResposta(null); setRevelado(false); inicio.current = Date.now(); }}><RotateCcw size={16} />De novo</button>
+                  {prox && <button className="btn btn-primario crescer" onClick={() => nav(`${base}${prox}`)}>Próxima<ArrowRight size={16} /></button>}
+                </>
+              )}
+              {(!revelado || !prox) && <button className="btn btn-sec btn-icone" disabled={!prox} onClick={() => prox && nav(`${base}${prox}`)} aria-label="Próxima questão"><ArrowRight size={18} /></button>}
+            </div>
+          )}
+          {simul && !movel && (
             <div className="linha" style={{ marginTop: 14 }}>
               {!revelado ? (
                 <button className="btn btn-primario btn-g" disabled={resposta == null || enviando || (Array.isArray(resposta) && !resposta.some(Boolean))} onClick={responder}><Send size={17} />{enviando ? 'Enviando…' : 'Responder'}</button>
@@ -134,3 +151,5 @@ export default function QuestaoPagina({ contexto = 'pratica' }: { contexto?: 'pr
     </>
   );
 }
+
+function AcaoFixaClasse({ ativa }: { ativa: boolean }) { useClasseCorpo('com-acao-fixa', ativa); return null; }

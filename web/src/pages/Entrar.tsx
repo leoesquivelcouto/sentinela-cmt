@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { ArrowRight, Eye, EyeOff, MailCheck } from 'lucide-react';
 import { useApp } from '../store.tsx';
 import { post } from '../api.ts';
-import { Selo } from '../components/Layout.tsx';
+import { Emblema } from '../components/ui.tsx';
 
 type Modo = 'entrar' | 'cadastrar' | 'recuperar';
 
@@ -11,6 +12,7 @@ export default function Entrar() {
   const [email, setEmail] = useState('');
   const [nome, setNome] = useState('');
   const [senha, setSenha] = useState('');
+  const [ver, setVer] = useState(false);
   const [erro, setErro] = useState<string[]>([]);
   const [aviso, setAviso] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -28,34 +30,45 @@ export default function Entrar() {
     } catch (e: any) { setErro([e.message, ...(e.detalhes ?? [])]); }
     finally { setEnviando(false); }
   };
-  const titulo = modo === 'entrar' ? 'Entrar' : modo === 'cadastrar' ? 'Criar conta' : 'Recuperar senha';
   return (
     <div className="entrada-pagina">
       <section className="entrada-arte">
-        <div className="trama" />
-        <div className="linha" style={{ position: 'relative' }}><span className="marca-selo" style={{ background: 'rgba(255,255,255,.08)' }}><Selo tamanho={22} /></span><span className="marca-nome" style={{ color: '#fffdf8' }}>Sentinela</span></div>
-        <div style={{ position: 'relative' }}>
-          <span className="sobretitulo" style={{ color: '#d4a64a' }}>Colégio Militar Tiradentes · 6º ano</span>
-          <h1>Estude com as provas de verdade. Treine com questões novas.</h1>
-          <p style={{ maxWidth: '46ch', opacity: .85, fontSize: 16.5, marginTop: 14 }}>420 questões oficiais de 2013 a 2026 e 840 inéditas no mesmo estilo, com simulados personalizáveis, correção imediata e acompanhamento do seu progresso.</p>
+        <div className="linha"><span className="marca-selo"><Emblema tamanho={22} /></span><span><div className="marca-nome" style={{ color: '#fffaf0' }}>Sentinela</div><div className="marca-sub">CMT · 6º ANO</div></span></div>
+        <div>
+          <span className="sobretitulo">Colégio Militar Tiradentes · 6º ano</span>
+          <h1>Estude com as provas de verdade. <em>Treine com questões novas.</em></h1>
+          <p className="lead">420 questões oficiais de 2013 a 2026 e 840 inéditas no mesmo estilo, com simulados personalizáveis, correção imediata e acompanhamento do seu progresso.</p>
         </div>
-        <div className="linha" style={{ position: 'relative', gap: 28, opacity: .9 }}>
-          {[['1.260', 'questões'], ['14', 'provas oficiais'], ['99', 'arquivos para baixar']].map(([n, r]) => <div key={r}><div className="numero" style={{ fontSize: 28, color: '#fffdf8' }}>{n}</div><div className="mini" style={{ opacity: .8 }}>{r}</div></div>)}
+        <div className="entrada-numeros">
+          {[['1.260', 'questões'], ['14', 'provas oficiais'], ['99', 'arquivos para baixar']].map(([n, r]) => <div key={r}><div className="numero">{n}</div><div className="mini">{r}</div></div>)}
         </div>
       </section>
       <section className="entrada-form">
         <form className="cartao" onSubmit={enviar} noValidate>
-          <h2 style={{ marginBottom: 4 }}>{titulo}</h2>
-          <p className="suave pequeno" style={{ marginTop: 0 }}>{modo === 'entrar' ? 'Seu progresso fica salvo na sua conta e aparece em qualquer aparelho.' : modo === 'cadastrar' ? 'Cada estudante tem sua própria conta e estatísticas.' : 'Informe o e-mail da sua conta.'}</p>
-          <div className="coluna" style={{ gap: 14, marginTop: 18 }}>
-            {modo === 'cadastrar' && <div className="campo"><label htmlFor="nome">Nome</label><input id="nome" className="entrada" value={nome} onChange={e => setNome(e.target.value)} autoComplete="name" required maxLength={60} /></div>}
-            <div className="campo"><label htmlFor="email">E-mail</label><input id="email" type="email" className="entrada" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required maxLength={120} autoCapitalize="none" spellCheck={false} /></div>
-            {modo !== 'recuperar' && <div className="campo"><label htmlFor="senha">Senha</label><input id="senha" type="password" className="entrada" value={senha} onChange={e => setSenha(e.target.value)} autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'} required minLength={modo === 'cadastrar' ? 8 : 1} />
-              {modo === 'cadastrar' && <span className="ajuda">Pelo menos 8 caracteres.</span>}</div>}
+          {modo !== 'recuperar' ? (
+            <div className="segmentado abas-entrar" role="tablist" aria-label="Acesso">
+              <button type="button" role="tab" aria-selected={modo === 'entrar'} aria-pressed={modo === 'entrar'} onClick={() => trocar('entrar')}>Entrar</button>
+              <button type="button" role="tab" aria-selected={modo === 'cadastrar'} aria-pressed={modo === 'cadastrar'} onClick={() => trocar('cadastrar')}>Criar conta</button>
+            </div>
+          ) : <span className="icone-caixa" style={{ marginBottom: 14, width: 46, height: 46, borderRadius: 14 }}><MailCheck size={22} /></span>}
+          <h2 style={{ marginBottom: 6 }}>{modo === 'entrar' ? 'Bem-vindo de volta' : modo === 'cadastrar' ? 'Crie sua conta' : 'Recuperar senha'}</h2>
+          <p className="suave pequeno" style={{ margin: 0 }}>{modo === 'entrar' ? 'Seu progresso fica salvo na sua conta e aparece em qualquer aparelho.' : modo === 'cadastrar' ? 'Cada estudante tem sua própria conta, estatísticas e caderno de erros.' : 'Informe o e-mail da sua conta e enviaremos um link para criar uma nova senha.'}</p>
+          <div className="coluna" style={{ gap: 16, marginTop: 22 }}>
+            {modo === 'cadastrar' && <div className="campo"><label htmlFor="nome">Nome</label><input id="nome" className="entrada" value={nome} onChange={e => setNome(e.target.value)} autoComplete="name" required maxLength={60} placeholder="Como quer ser chamado" /></div>}
+            <div className="campo"><label htmlFor="email">E-mail</label><input id="email" type="email" inputMode="email" className="entrada" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required maxLength={120} autoCapitalize="none" spellCheck={false} placeholder="voce@exemplo.com" /></div>
+            {modo !== 'recuperar' && (
+              <div className="campo">
+                <div className="linha entre"><label htmlFor="senha">Senha</label>{modo === 'entrar' && <button type="button" className="btn btn-fantasma btn-p" style={{ minHeight: 0, padding: '2px 6px', margin: '-4px -6px' }} onClick={() => trocar('recuperar')}>Esqueci minha senha</button>}</div>
+                <div className="campo-senha">
+                  <input id="senha" type={ver ? 'text' : 'password'} className="entrada" value={senha} onChange={e => setSenha(e.target.value)} autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'} required minLength={modo === 'cadastrar' ? 8 : 1} />
+                  <button type="button" className="btn btn-fantasma btn-icone btn-p" onClick={() => setVer(v => !v)} aria-pressed={ver} aria-label="Mostrar caracteres digitados">{ver ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+                </div>
+                {modo === 'cadastrar' && <span className="ajuda">Pelo menos 8 caracteres.</span>}
+              </div>
+            )}
             {erro.length > 0 && <div className="feedback nok" role="alert" style={{ marginTop: 0 }}><div className="corpo pequeno">{erro.map((e, i) => <div key={i}>{e}</div>)}</div></div>}
             {aviso && <div className="feedback ok" role="status" style={{ marginTop: 0 }}><div className="corpo pequeno">{aviso}</div></div>}
-            <button className="btn btn-primario btn-g" disabled={enviando}>{enviando ? 'Aguarde…' : modo === 'entrar' ? 'Entrar' : modo === 'cadastrar' ? 'Criar conta' : 'Enviar link'}</button>
-            {modo === 'entrar' && <button type="button" className="btn btn-fantasma btn-p" onClick={() => trocar('recuperar')}>Esqueci minha senha</button>}
+            <button className="btn btn-primario btn-g btn-bloco" disabled={enviando}>{enviando ? 'Aguarde…' : modo === 'entrar' ? <>Entrar<ArrowRight size={18} /></> : modo === 'cadastrar' ? 'Criar conta' : 'Enviar link'}</button>
             <button type="button" className="btn btn-fantasma" onClick={() => trocar(modo === 'entrar' ? 'cadastrar' : 'entrar')}>
               {modo === 'entrar' ? 'Primeira vez aqui? Criar conta' : 'Já tenho conta'}
             </button>

@@ -226,13 +226,14 @@ try {
       const larg = await m.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       if (larg > 1) { const largos = await m.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > window.innerWidth + 1).slice(0, 4).map(e => e.tagName + '.' + e.className)); throw new Error(`rolagem horizontal de ${larg}px em ${rota}: ${largos.join(' ')}`); }
     }
-    await m.getByRole('button', { name: 'Abrir menu' }).click();
+    await m.getByRole('button', { name: 'Mais', exact: true }).click();
     await m.getByRole('link', { name: 'Biblioteca' }).click();
     await m.waitForURL(/biblioteca/);
     await m.screenshot({ path: path.join(capturas, '05-celular.png') });
     await m.emulateMedia({ colorScheme: 'dark' });
     await m.goto(BASE + '/');
     esperar(await m.evaluate(() => document.documentElement.dataset.tema) === 'escuro', 'tema escuro automático não aplicado');
+    await m.locator('.heroi').waitFor(); await m.waitForTimeout(900);
     await m.screenshot({ path: path.join(capturas, '06-escuro.png') });
     await m.close();
   });

@@ -1,12 +1,13 @@
 import React, { Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import '@fontsource-variable/fraunces';
+import '@fontsource-variable/fraunces/full.css';
+import '@fontsource-variable/fraunces/full-italic.css';
 import '@fontsource-variable/plus-jakarta-sans';
 import './styles.css';
 import { Provedor, useApp } from './store.tsx';
 import { Layout } from './components/Layout.tsx';
-import { Carregando, Toasts, Vazio } from './components/ui.tsx';
+import { Abertura, Carregando, Toasts, Vazio } from './components/ui.tsx';
 import { AlertTriangle } from 'lucide-react';
 import Entrar from './pages/Entrar.tsx';
 
@@ -23,12 +24,12 @@ const Configuracoes = lazy(() => import('./pages/Configuracoes.tsx'));
 
 function Rotas() {
   const { usuario, carregando, erroBanco, questoes, toasts } = useApp();
-  if (usuario === undefined) return <div className="conteudo"><Carregando /></div>;
+  if (usuario === undefined) return <Abertura />;
   if (!usuario) return <><Entrar /><Toasts itens={toasts} /></>;
   return (
     <Layout>
       {erroBanco ? <Vazio icone={<AlertTriangle />} titulo="Não foi possível carregar o banco de questões">{erroBanco}<div style={{ marginTop: 12 }}><button className="btn btn-primario" onClick={() => location.reload()}>Tentar de novo</button></div></Vazio>
-        : carregando || !questoes.length ? <Carregando texto="Carregando o banco de questões…" />
+        : carregando || !questoes.length ? <Abertura texto="Carregando o banco de questões" />
         : (
           <Suspense fallback={<Carregando />}>
             <Routes>

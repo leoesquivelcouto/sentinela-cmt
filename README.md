@@ -45,6 +45,27 @@ O estudante:
   - busca global (Ctrl+K);
   - acessibilidade: navegação por teclado, rótulos ARIA, alto contraste e respeito a `prefers-reduced-motion`.
 
+## Design
+
+A identidade visual se chama **"Latão & Meia-noite"**:
+- **Cores:** papel marfim com textura de grão, tinta azul-meia-noite e latão como cor de assinatura.
+- **Grafismos próprios:** divisas militares, curvas de nível e faixas de condecoração.
+- **Tipografia:** Fraunces, uma serifa variável com eixos óptico, *soft* e *wonk*, para títulos e números. Plus Jakarta Sans para a interface.
+- **Tokens:** cores, sombras, raios e curvas de movimento ficam em variáveis CSS, com tema claro e escuro. A escala de cores segue o modelo de 12 passos da Radix Colors.
+
+O celular foi pensado como produto principal, não como adaptação:
+- **Navegação:** barra de abas inferior ao alcance do polegar, com o botão central de Simulados.
+- **Janelas:** viram folhas que sobem de baixo e fecham ao serem arrastadas para baixo.
+- **Ações principais em barras flutuantes fixas:** responder, próxima questão, mapa do simulado e começar simulado.
+- **Ajustes de celular:** áreas seguras do iPhone (`safe-area-inset`), `100dvh`, campos com 16px para o iOS não dar zoom e ícones para instalar o site na tela inicial.
+
+Microinterações:
+- **Entrada das páginas** com animação em cascata.
+- **Feedback de resposta:** a alternativa certa pulsa e a errada treme.
+- **Contadores e indicadores:** números que contam até o valor final, anéis e barras que se preenchem ao aparecer.
+- **Abertura e avisos:** o emblema é desenhado durante o carregamento, e os avisos entram com efeito de mola.
+- **Acessibilidade:** tudo respeita `prefers-reduced-motion`.
+
 ## Arquitetura
 
 ```

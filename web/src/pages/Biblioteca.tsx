@@ -61,15 +61,15 @@ export default function Biblioteca() {
         <section className="cartao" style={{ marginBottom: 18 }}>
           <div className="cartao-titulo" style={{ padding: '18px 20px 0' }}><h3>Provas por ano</h3><span className="mini suave">baixe com ou sem gabarito</span></div>
           <div className="rolavel-x">
-            <table className="tabela">
+            <table className="tabela blocos">
               <thead><tr><th>Ano</th><th>Prova</th><th>Prova + gabarito</th><th>Gabaritos</th></tr></thead>
               <tbody>
                 {provasPorAno.map(([a, e]) => (
                   <tr key={a}>
                     <td className="numero" style={{ fontSize: 17 }}>{a}</td>
-                    <td>{e.sem && <div className="linha" style={{ flexWrap: 'nowrap' }}><button className="btn btn-fantasma btn-p" onClick={() => setVer(e.sem!)}><Eye size={14} />Ver</button><a className="btn btn-sec btn-p" href={e.sem.url} download><Download size={14} />{tam(e.sem.tamanho)}</a></div>}</td>
-                    <td>{e.com && <div className="linha" style={{ flexWrap: 'nowrap' }}><button className="btn btn-fantasma btn-p" onClick={() => setVer(e.com!)}><Eye size={14} />Ver</button><a className="btn btn-sec btn-p" href={e.com.url} download><Download size={14} />{tam(e.com.tamanho)}</a></div>}</td>
-                    <td><div className="chips">{e.gab.map(g => <button key={g.id} className="etiqueta" style={{ cursor: 'pointer' }} onClick={() => setVer(g)} title={g.descricao}>{g.categoria === 'gabaritos_oficiais' ? (g.titulo.includes('preliminar') ? 'Preliminar' : 'Oficial') : g.categoria === 'gabaritos_propostos' ? 'Proposto' : 'Transcrito'}</button>)}</div></td>
+                    <td data-rot="Prova">{e.sem && <div className="linha" style={{ flexWrap: 'nowrap' }}><button className="btn btn-fantasma btn-p" onClick={() => setVer(e.sem!)}><Eye size={14} />Ver</button><a className="btn btn-sec btn-p" href={e.sem.url} download><Download size={14} />{tam(e.sem.tamanho)}</a></div>}</td>
+                    <td data-rot="Com gabarito">{e.com && <div className="linha" style={{ flexWrap: 'nowrap' }}><button className="btn btn-fantasma btn-p" onClick={() => setVer(e.com!)}><Eye size={14} />Ver</button><a className="btn btn-sec btn-p" href={e.com.url} download><Download size={14} />{tam(e.com.tamanho)}</a></div>}</td>
+                    <td data-rot="Gabaritos"><div className="chips">{e.gab.map(g => <button key={g.id} className="etiqueta" style={{ cursor: 'pointer' }} onClick={() => setVer(g)} title={g.descricao}>{g.categoria === 'gabaritos_oficiais' ? (g.titulo.includes('preliminar') ? 'Preliminar' : 'Oficial') : g.categoria === 'gabaritos_propostos' ? 'Proposto' : 'Transcrito'}</button>)}</div></td>
                   </tr>
                 ))}
               </tbody>

@@ -8,7 +8,7 @@ import { distribuir, type ConfigSimulado } from '../../../shared/generator.ts';
 import { DIFICULDADES, isSimulavel } from '../../../shared/types.ts';
 import { opcoesDe } from '../components/Filtros.tsx';
 import { PdfDialog } from '../components/PdfDialog.tsx';
-import { Modal } from '../components/ui.tsx';
+import { Modal, useClasseCorpo, useMovel } from '../components/ui.tsx';
 import { decodificarFiltro } from '../util.ts';
 
 type Dist = 'auto' | 'materia' | 'assunto';
@@ -46,6 +46,7 @@ function Num({ v, set, max = 120, rotulo }: { v: number; set: (n: number) => voi
 
 export default function NovoSimulado() {
   const { questoes, textos, porId, toast } = useApp();
+  const movel = useMovel();
   const nav = useNavigate();
   const [sp] = useSearchParams();
   const [s, setS] = useState<Estado>(inicial);
@@ -118,6 +119,7 @@ export default function NovoSimulado() {
 
   return (
     <>
+      <AcaoFixa ativa={movel} />
       <div className="cabecalho-pagina">
         <div><span className="sobretitulo">Simulados</span><h1>Montar simulado</h1><p>Escolha exatamente o que quer treinar. A composição é conferida no servidor e você vê na hora se há questões suficientes.</p></div>
       </div>
@@ -225,12 +227,19 @@ export default function NovoSimulado() {
               <div className="feedback nok" style={{ marginTop: 0 }}><AlertTriangle size={18} /><div className="corpo pequeno"><strong>{previa.erro}</strong>{previa.detalhes?.map((d: string, i: number) => <div key={i} className="mini">{d}</div>)}</div></div>
             ) : null}
           </div>
-          <button className="btn btn-primario btn-g" disabled={!previa?.ok || criando || verificando} onClick={criar}><ClipboardList size={17} />{criando ? 'Criando…' : 'Começar simulado'}</button>
+          {!movel && <button className="btn btn-primario btn-g" disabled={!previa?.ok || criando || verificando} onClick={criar}><ClipboardList size={17} />{criando ? 'Criando…' : 'Começar simulado'}</button>}
           <button className="btn btn-sec" disabled={!previa?.ok} onClick={gerarPdf}><FileDown size={16} />Gerar PDF sem resolver</button>
           {!manual && <button className="btn btn-fantasma" onClick={() => setModeloNome(s.titulo)}><Save size={16} />Salvar como modelo</button>}
           <p className="mini suave" style={{ margin: 0 }}>Questões anuladas, sem gabarito ou de redação não entram em simulados. Nenhuma questão se repete no mesmo simulado.</p>
         </aside>
       </div>
+      {movel && (
+        <div className="acao-fixa">
+          <div className="resumo"><div className="numero" style={{ fontSize: 22, lineHeight: 1 }}>{total} <span className="mini suave" style={{ fontFamily: 'var(--sans)' }}>questões</span></div>
+            <div className="mini" style={{ color: previa?.ok ? 'var(--certo)' : previa ? 'var(--erro)' : 'var(--suave)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{verificando && !previa ? 'Verificando…' : previa?.ok ? 'Composição possível' : previa ? 'Ajuste a composição' : ''}</div></div>
+          <button className="btn btn-primario" disabled={!previa?.ok || criando || verificando} onClick={criar}><ClipboardList size={17} />{criando ? 'Criando…' : 'Começar simulado'}</button>
+        </div>
+      )}
       {pdf && <PdfDialog aberto onFechar={() => setPdf(null)} questoes={pdf.map(i => porId.get(i)!)} textos={textos} tituloPadrao={s.titulo} />}
       <Modal titulo="Salvar como modelo" aberto={modeloNome !== null} onFechar={() => setModeloNome(null)} rodape={<><button className="btn btn-fantasma" onClick={() => setModeloNome(null)}>Cancelar</button><button className="btn btn-primario" disabled={!modeloNome?.trim()} onClick={salvarModelo}>Salvar</button></>}>
         <p className="pequeno suave" style={{ marginTop: 0 }}>Um modelo guarda a composição e o modo. Cada vez que você o usar, novas questões são sorteadas seguindo as mesmas regras.</p>
@@ -245,3 +254,5 @@ function totalCalc(s: Estado) {
   if (s.dist === 'assunto') return Object.values(s.porAssunto).reduce((a, b) => a + b, 0);
   return s.total;
 }
+
+function AcaoFixa({ ativa }: { ativa: boolean }) { useClasseCorpo('com-acao-fixa', ativa); return null; }

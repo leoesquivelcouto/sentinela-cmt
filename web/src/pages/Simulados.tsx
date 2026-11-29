@@ -55,18 +55,18 @@ export default function Simulados() {
       <section className="cartao">
         {lista.length === 0 ? <Vazio icone={<ClipboardList />} titulo={sims.length ? 'Nada nesta aba' : 'Você ainda não fez nenhum simulado'} acao={<Link to="/simulados/novo" className="btn btn-primario">Montar simulado</Link>}>Os simulados ficam salvos aqui, com o progresso e o resultado de cada tentativa.</Vazio> : (
           <div className="rolavel-x">
-            <table className="tabela">
+            <table className="tabela empilhar">
               <thead><tr><th>Simulado</th><th>Modo</th><th>Questões</th><th>Resultado</th><th>Tempo</th><th>Data</th><th /></tr></thead>
               <tbody>
                 {lista.map(s => (
                   <tr key={s.id}>
                     <td><Link to={`/simulados/${s.id}`} style={{ fontWeight: 700 }}>{s.titulo}</Link>{s.status === 'andamento' && <div><span className="etiqueta" style={{ background: 'var(--latao-claro)', color: 'var(--latao)', borderColor: 'transparent' }}>Em andamento</span></div>}</td>
                     <td className="pequeno suave">{NOME_MODO[s.modo]}</td>
-                    <td className="numero">{s.total}</td>
-                    <td>{s.status === 'finalizado' ? <span className="numero" style={{ fontSize: 17, color: s.pontos / s.total >= .7 ? 'var(--certo)' : s.pontos / s.total < .5 ? 'var(--erro)' : 'var(--aviso)' }}>{pct(s.pontos / s.total)} <span className="mini suave">({s.acertos}/{s.total})</span></span> : '—'}</td>
-                    <td className="pequeno">{duracao(s.tempoMs)}</td>
+                    <td className="pequeno" data-rot="Questões"><span className="numero">{s.total}</span></td>
+                    <td className="resultado">{s.status === 'finalizado' ? <span className="numero" style={{ fontSize: 17, color: s.pontos / s.total >= .7 ? 'var(--certo)' : s.pontos / s.total < .5 ? 'var(--erro)' : 'var(--aviso)' }}>{pct(s.pontos / s.total)} <span className="mini suave">({s.acertos}/{s.total})</span></span> : '—'}</td>
+                    <td className="pequeno" data-rot="Tempo">{duracao(s.tempoMs)}</td>
                     <td className="pequeno suave">{dataHora(s.finalizadoEm ?? s.criadoEm)}</td>
-                    <td>
+                    <td className="acoes">
                       <div className="linha" style={{ flexWrap: 'nowrap', justifyContent: 'flex-end' }}>
                         {s.status === 'andamento' ? <Link to={`/simulados/${s.id}`} className="btn btn-latao btn-p"><Play size={14} />Continuar</Link>
                           : <><Link to={`/simulados/${s.id}`} className="btn btn-sec btn-p">Ver resultado</Link><button className="btn btn-fantasma btn-p" onClick={() => refazer(s)} title="Refazer com as mesmas questões"><RotateCw size={14} />Refazer</button></>}

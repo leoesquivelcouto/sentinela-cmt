@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Bookmark, CheckCircle2, ClipboardX, CloudOff, Cloud, Download, Expand, Flag, Pause, Play, RotateCw, Shrink, Timer } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, CheckCircle2, ClipboardX, CloudOff, Cloud, Download, Expand, Flag, Grid3x3, Pause, Play, RotateCw, Shrink, Timer } from 'lucide-react';
 import { useApp } from '../store.tsx';
 import { get, post, put } from '../api.ts';
 import { QuestaoView, type ModoExibicao } from '../components/Questao.tsx';
 import { Anel, BarrasH } from '../components/charts.tsx';
-import { Carregando, Modal, SeloOrigem, Vazio, duracao, pct, relogio } from '../components/ui.tsx';
+import { Carregando, Modal, SeloOrigem, Vazio, duracao, pct, relogio, useClasseCorpo, useMovel } from '../components/ui.tsx';
 import { PdfDialog } from '../components/PdfDialog.tsx';
 import { corrigir, respostaCompleta } from '../../../shared/grading.ts';
 import type { Resposta } from '../../../shared/types.ts';
@@ -36,6 +36,10 @@ function Resolucao({ sim, aoFinalizar }: { sim: any; aoFinalizar: () => void }) 
   const [confirmar, setConfirmar] = useState(false);
   const [finalizando, setFinalizando] = useState(false);
   const [foco, setFoco] = useState(false);
+  const [folhaMapa, setFolhaMapa] = useState(false);
+  const movel = useMovel();
+  useClasseCorpo('com-acao-fixa', movel);
+  useClasseCorpo('sem-tabbar', movel);
   const ref = useRef(e); ref.current = e;
   const sujo = useRef(false);
   const ultimoTick = useRef(Date.now());
@@ -107,33 +111,9 @@ function Resolucao({ sim, aoFinalizar }: { sim: any; aoFinalizar: () => void }) 
   const respondidas = qs.filter(x => { const r = e.respostas[x.id]; return r != null && (!Array.isArray(r) || r.some(Boolean)); }).length;
   const incompletas = qs.filter(x => x.tipo === 'ce' && e.respostas[x.id] != null && !respostaCompleta(x, e.respostas[x.id])).length;
   const restante = limiteMs ? limiteMs - e.decorridoMs : null;
-
-  return (
+  const marcada = e.marcadas.includes(q.id);
+  const painel = (
     <>
-      <div className="linha entre" style={{ margin: '14px 0' }}>
-        <div><span className="sobretitulo">{NOME_MODO[sim.modo]}</span><h2>{sim.titulo}</h2></div>
-        <div className="linha">
-          <span className="mini suave linha" style={{ gap: 5 }} aria-live="polite">{salvo === 'ok' ? <><Cloud size={14} />Progresso salvo</> : salvo === 'salvando' ? 'Salvando…' : <><CloudOff size={14} color="var(--erro)" />Sem conexão — tentaremos de novo</>}</span>
-          <button className="btn btn-fantasma btn-icone" onClick={() => setFoco(f => !f)} title={foco ? 'Sair do modo foco' : 'Modo foco'} aria-label="Modo foco">{foco ? <Shrink size={17} /> : <Expand size={17} />}</button>
-        </div>
-      </div>
-      <div className="resolver">
-        <div style={{ position: 'relative' }}>
-          {e.pausado ? (
-            <div className="cartao"><Vazio icone={<Pause />} titulo="Simulado pausado">O cronômetro está parado e as questões ficam ocultas até você voltar.<div style={{ marginTop: 14 }}><button className="btn btn-primario" onClick={() => atualizar(x => ({ ...x, pausado: false }))}><Play size={16} />Retomar</button></div></Vazio></div>
-          ) : (
-            <QuestaoView key={q.id} q={q} textos={textos} modo={modoQ} numero={`${e.atual + 1}.`} resposta={e.respostas[q.id] ?? null} teclado
-              onResposta={travadaPorRevelacao ? undefined : r => atualizar(x => ({ ...x, respostas: { ...x.respostas, [q.id]: r } }))}
-              revelado={travadaPorRevelacao} onRevelar={() => atualizar(x => ({ ...x, reveladas: x.reveladas.includes(q.id) ? x.reveladas : [...x.reveladas, q.id] }))} />
-          )}
-          <div className="barra-resolver">
-            <button className="btn btn-sec" disabled={e.atual === 0} onClick={() => ir(e.atual - 1)}><ArrowLeft size={16} />Anterior</button>
-            <button className={`btn ${e.marcadas.includes(q.id) ? 'btn-latao' : 'btn-fantasma'}`} onClick={marcar} aria-pressed={e.marcadas.includes(q.id)} title="Marcar para revisar (M)"><Flag size={16} />{e.marcadas.includes(q.id) ? 'Marcada' : 'Marcar'}</button>
-            {e.atual < qs.length - 1 ? <button className="btn btn-primario" onClick={() => ir(e.atual + 1)}>Próxima<ArrowRight size={16} /></button>
-              : <button className="btn btn-latao" onClick={() => setConfirmar(true)}><CheckCircle2 size={16} />Finalizar</button>}
-          </div>
-        </div>
-        <aside className="cartao painel-nav coluna" style={{ gap: 14 }}>
           {sim.cronometro && (
             <div className="linha entre">
               <div><div className="mini suave linha" style={{ gap: 5 }}><Timer size={13} />{restante != null ? 'Tempo restante' : 'Tempo'}</div>
@@ -151,17 +131,61 @@ function Resolucao({ sim, aoFinalizar }: { sim: any; aoFinalizar: () => void }) 
               const rev = modoQ !== 'prova' && (modoQ === 'estudo_junto' || e.reveladas.includes(x.id)) && resp;
               const c = rev ? corrigir(x, r) : null;
               return <button key={x.id} className={`${resp ? 'resp' : ''} ${i === e.atual ? 'atual' : ''} ${e.marcadas.includes(x.id) ? 'marc' : ''} ${c ? (c.correta ? 'ok' : 'nok') : ''}`}
-                onClick={() => ir(i)} aria-label={`Questão ${i + 1}${resp ? ', respondida' : ''}${e.marcadas.includes(x.id) ? ', marcada' : ''}`} aria-current={i === e.atual}>{i + 1}</button>;
+                onClick={() => { ir(i); setFolhaMapa(false); }} aria-label={`Questão ${i + 1}${resp ? ', respondida' : ''}${e.marcadas.includes(x.id) ? ', marcada' : ''}`} aria-current={i === e.atual}>{i + 1}</button>;
             })}
           </div>
           <div className="linha mini suave" style={{ gap: 12 }}>
             <span className="linha" style={{ gap: 4 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: 'var(--naval-claro)', border: '1.5px solid var(--naval-2)' }} />respondida</span>
             <span className="linha" style={{ gap: 4 }}><span style={{ width: 7, height: 7, borderRadius: 9, background: 'var(--latao)' }} />marcada</span>
           </div>
-          <button className="btn btn-latao" onClick={() => setConfirmar(true)} disabled={finalizando}><CheckCircle2 size={16} />Finalizar simulado</button>
-          <p className="mini suave" style={{ margin: 0 }}>Atalhos: ← → navegar · 1–5 responder · M marcar. Você pode sair e voltar: o progresso fica salvo.</p>
-        </aside>
+          <button className="btn btn-latao" onClick={() => { setFolhaMapa(false); setConfirmar(true); }} disabled={finalizando}><CheckCircle2 size={16} />Finalizar simulado</button>
+          <p className="mini suave so-desktop" style={{ margin: 0 }}>Atalhos: ← → navegar · 1–5 responder · M marcar. Você pode sair e voltar: o progresso fica salvo.</p>
+    </>
+  );
+
+  return (
+    <>
+      <div className="progresso-fino" aria-hidden><span style={{ width: `${(respondidas / qs.length) * 100}%` }} /></div>
+      <div className="cab-resolver">
+        <div style={{ minWidth: 0, flex: 1 }}><span className="sobretitulo">{NOME_MODO[sim.modo]}</span><h2>{sim.titulo}</h2></div>
+        <div className="linha">
+          {movel && <Link to="/simulados" className="btn btn-fantasma btn-p" style={{ marginLeft: -8 }}><ArrowLeft size={15} />Sair</Link>}
+          {movel && sim.cronometro && <button type="button" className={`relogio-chip ${restante != null && restante < 5 * 60000 ? 'alerta pulsar' : ''}`} onClick={() => setFolhaMapa(true)} aria-label="Tempo e mapa de questões"><Timer size={15} />{relogio(restante ?? e.decorridoMs)}</button>}
+          <span className="estado-salvo" aria-live="polite">{salvo === 'ok' ? <><Cloud size={14} />Progresso salvo</> : salvo === 'salvando' ? 'Salvando…' : <><CloudOff size={14} color="var(--erro)" />Sem conexão — tentaremos de novo</>}</span>
+          <button className="btn btn-fantasma btn-icone" onClick={() => setFoco(f => !f)} title={foco ? 'Sair do modo foco' : 'Modo foco'} aria-label="Modo foco">{foco ? <Shrink size={17} /> : <Expand size={17} />}</button>
+        </div>
       </div>
+      <div className="resolver">
+        <div style={{ position: 'relative' }}>
+          {e.pausado ? (
+            <div className="cartao"><Vazio icone={<Pause />} titulo="Simulado pausado">O cronômetro está parado e as questões ficam ocultas até você voltar.<div style={{ marginTop: 14 }}><button className="btn btn-primario" onClick={() => atualizar(x => ({ ...x, pausado: false }))}><Play size={16} />Retomar</button></div></Vazio></div>
+          ) : (
+            <QuestaoView key={q.id} q={q} textos={textos} modo={modoQ} numero={`${e.atual + 1}.`} resposta={e.respostas[q.id] ?? null} teclado
+              onResposta={travadaPorRevelacao ? undefined : r => atualizar(x => ({ ...x, respostas: { ...x.respostas, [q.id]: r } }))}
+              revelado={travadaPorRevelacao} onRevelar={() => atualizar(x => ({ ...x, reveladas: x.reveladas.includes(q.id) ? x.reveladas : [...x.reveladas, q.id] }))} />
+          )}
+          {!movel && <div className="barra-resolver">
+            <button className="btn btn-sec" disabled={e.atual === 0} onClick={() => ir(e.atual - 1)}><ArrowLeft size={16} />Anterior</button>
+            <button className={`btn ${e.marcadas.includes(q.id) ? 'btn-latao' : 'btn-fantasma'}`} onClick={marcar} aria-pressed={e.marcadas.includes(q.id)} title="Marcar para revisar (M)"><Flag size={16} />{e.marcadas.includes(q.id) ? 'Marcada' : 'Marcar'}</button>
+            {e.atual < qs.length - 1 ? <button className="btn btn-primario" onClick={() => ir(e.atual + 1)}>Próxima<ArrowRight size={16} /></button>
+              : <button className="btn btn-latao" onClick={() => setConfirmar(true)}><CheckCircle2 size={16} />Finalizar</button>}
+          </div>}
+        </div>
+        {!movel && <aside className="cartao painel-nav coluna" style={{ gap: 14 }}>{painel}</aside>}
+      </div>
+      {movel && !e.pausado && (
+        <div className="acao-fixa">
+          <button className="btn btn-sec btn-icone" disabled={e.atual === 0} onClick={() => ir(e.atual - 1)} aria-label="Questão anterior"><ArrowLeft size={18} /></button>
+          <button className={`btn btn-icone ${marcada ? 'btn-latao' : 'btn-sec'}`} onClick={marcar} aria-pressed={marcada} aria-label={marcada ? 'Desmarcar questão' : 'Marcar para revisar'}><Flag size={17} /></button>
+          <button className="btn btn-sec crescer" onClick={() => setFolhaMapa(true)} aria-label="Abrir mapa de questões"><Grid3x3 size={16} /><span className="numero" style={{ fontSize: 16 }}>{e.atual + 1}</span><span className="suave">/ {qs.length}</span></button>
+          {e.atual < qs.length - 1
+            ? <button className="btn btn-primario crescer" onClick={() => ir(e.atual + 1)}>Próxima<ArrowRight size={16} /></button>
+            : <button className="btn btn-latao crescer" onClick={() => setConfirmar(true)}><CheckCircle2 size={16} />Finalizar</button>}
+        </div>
+      )}
+      <Modal titulo="Mapa do simulado" aberto={movel && folhaMapa} onFechar={() => setFolhaMapa(false)}>
+        <div className="coluna" style={{ gap: 16 }}>{painel}</div>
+      </Modal>
       <Modal titulo="Finalizar simulado?" aberto={confirmar} onFechar={() => setConfirmar(false)}
         rodape={<><button className="btn btn-fantasma" onClick={() => setConfirmar(false)}>Continuar resolvendo</button><button className="btn btn-latao" disabled={finalizando} onClick={() => finalizar()}>{finalizando ? 'Enviando…' : 'Finalizar e ver resultado'}</button></>}>
         <div className="coluna">
