@@ -1,0 +1,4 @@
+node_modules
+dados
+web/dist
+tests/e2e/capturas

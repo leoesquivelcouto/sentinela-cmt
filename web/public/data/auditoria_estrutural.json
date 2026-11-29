@@ -1,0 +1,337 @@
+[
+ {
+  "id": "PS2015-MA-15",
+  "gravidade": "media",
+  "descricao": "prova original com duas alternativas idênticas (conferido no PDF); a alternativa correta é única, a questão continua válida"
+ },
+ {
+  "id": "PS2015-LP-09",
+  "gravidade": "info",
+  "descricao": "resposta não determinável com segurança: fora dos simulados"
+ },
+ {
+  "id": "PS2015-LP-19",
+  "gravidade": "media",
+  "descricao": "alternativas são trechos de letra de canção (não reproduzidos): resolver com a prova original; fora dos simulados"
+ },
+ {
+  "id": "PS2016-LP-22",
+  "gravidade": "info",
+  "descricao": "alternativas idênticas no PDF oficial: questão sem resposta possível, fora dos simulados"
+ },
+ {
+  "id": "PS2017-MA-02",
+  "gravidade": "media",
+  "descricao": "prova original com duas alternativas idênticas (conferido no PDF); a alternativa correta é única, a questão continua válida"
+ },
+ {
+  "id": "PS2019-LP-06",
+  "gravidade": "info",
+  "descricao": "questão anulada no gabarito oficial: mantida para consulta, fora dos simulados"
+ },
+ {
+  "id": "PS2020-MA-16",
+  "gravidade": "info",
+  "descricao": "questão anulada no gabarito oficial: mantida para consulta, fora dos simulados"
+ },
+ {
+  "id": "PS2020-MA-28",
+  "gravidade": "info",
+  "descricao": "questão anulada no gabarito oficial: mantida para consulta, fora dos simulados"
+ },
+ {
+  "id": "PS2021-LP-08",
+  "gravidade": "info",
+  "descricao": "contém imagem de terceiros não reproduzida; consultar PDF original"
+ },
+ {
+  "id": "PS2021-LP-12",
+  "gravidade": "info",
+  "descricao": "contém imagem de terceiros não reproduzida; consultar PDF original"
+ },
+ {
+  "id": "PS2021-LP-14",
+  "gravidade": "info",
+  "descricao": "contém imagem de terceiros não reproduzida; consultar PDF original"
+ },
+ {
+  "id": "PS2021-LP-15",
+  "gravidade": "info",
+  "descricao": "questão anulada no gabarito oficial: mantida para consulta, fora dos simulados"
+ },
+ {
+  "id": "PS2023-LP-06",
+  "gravidade": "info",
+  "descricao": "contém imagem de terceiros não reproduzida; consultar PDF original"
+ },
+ {
+  "id": "PS2023-LP-07",
+  "gravidade": "info",
+  "descricao": "contém imagem de terceiros não reproduzida; consultar PDF original"
+ },
+ {
+  "id": "PS2023-LP-08",
+  "gravidade": "info",
+  "descricao": "contém imagem de terceiros não reproduzida; consultar PDF original"
+ },
+ {
+  "id": "PS2023-LP-11",
+  "gravidade": "info",
+  "descricao": "questão anulada no gabarito oficial: mantida para consulta, fora dos simulados"
+ },
+ {
+  "id": "PS2024-LP-09",
+  "gravidade": "info",
+  "descricao": "questão anulada no gabarito oficial: mantida para consulta, fora dos simulados"
+ },
+ {
+  "id": "PS2024-LP-12",
+  "gravidade": "info",
+  "descricao": "questão anulada no gabarito oficial: mantida para consulta, fora dos simulados"
+ },
+ {
+  "id": "PS2025-LP-13",
+  "gravidade": "media",
+  "descricao": "alternativas idênticas na prova original; questão anulada pela banca (fora dos simulados)"
+ },
+ {
+  "id": "PS2025-LP-13",
+  "gravidade": "info",
+  "descricao": "questão anulada no gabarito oficial: mantida para consulta, fora dos simulados"
+ },
+ {
+  "id": "PS2026-LP-09",
+  "gravidade": "info",
+  "descricao": "contém imagem de terceiros não reproduzida; consultar PDF original"
+ },
+ {
+  "id": "PS2013-TX01",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2013-TX02",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2014-TX02",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2014-TX03",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2015-TX05",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2015-TX07",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2015-TX08",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2016-TX06",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2016-TX07",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2017-TX04",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2017-TX05",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2018-TX04",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2018-TX06B",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2018-TX07",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2019-TX01",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2019-TX02",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2019-TX03",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2019-TX04",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2020-TX01",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2020-TX02",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2020-TX03",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2020-TX04",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2020-TX05",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2020-TX07",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2021-TX01",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2021-TX02",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2021-TX04",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2022-TX01",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2022-TX02",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2022-TX03",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2022-TX04",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2022-TX05",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2022-TX06",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2023-TX01",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2023-TX04",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2024-TX01",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2024-TX02",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2024-TX03",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2025-TX01",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2025-TX02",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2025-TX03",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2025-TX04",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2025-TX05",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2026-TX01",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2026-TX03",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ },
+ {
+  "id": "PS2026-TX04",
+  "gravidade": "info",
+  "descricao": "texto-base de terceiros apresentado como resumo + referência"
+ }
+]

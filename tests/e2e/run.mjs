@@ -1,0 +1,284 @@
+// Teste de ponta a ponta da versão publicada (GitHub Pages + Firebase): serve o build localmente, abre o navegador
+// (Edge/Chrome instalados) e percorre os fluxos reais com contas de teste, que são excluídas no final.
+// Uso: npm run build && npm run test:e2e
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cmt-e2e-'));
+const PORTA = 4173;
+const BASE = `http://localhost:${PORTA}/sentinela-cmt`;
+const { firebaseConfig } = await import('../../web/src/firebase-config.ts');
+const carimbo = Date.now().toString(36);
+const EMAIL_A = `e2e.a.${carimbo}@example.com`, EMAIL_B = `e2e.b.${carimbo}@example.com`, SENHA = 'senha-e2e-local';
+const api = (pg, metodo, url, corpo) => pg.evaluate(([m, u, c]) => window.__sentinelaApi(m, u, c), [metodo, url, corpo]);
+async function tokenRest(email) {
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${firebaseConfig.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: SENHA, returnSecureToken: true }) });
+  return r.json();
+}
+const capturas = path.join(raiz, 'tests/e2e/capturas');
+fs.mkdirSync(capturas, { recursive: true });
+
+const resultados = [];
+async function passo(nome, fn) {
+  const t0 = Date.now();
+  try { await fn(); resultados.push({ nome, ok: true, ms: Date.now() - t0 }); console.log(`  ✔ ${nome}`); }
+  catch (e) { resultados.push({ nome, ok: false, erro: e.message }); console.log(`  ✘ ${nome}\n      ${e.message.split('\n')[0]}`); }
+}
+const esperar = (c, m) => { if (!c) throw new Error(m); };
+
+const servidor = spawn(process.execPath, [path.join(raiz, 'node_modules/vite/bin/vite.js'), 'preview', '--config', 'web/vite.config.ts', '--port', String(PORTA), '--strictPort'], { cwd: raiz, stdio: ['ignore', 'pipe', 'pipe'] });
+let logs = '';
+servidor.stdout.on('data', d => (logs += d)); servidor.stderr.on('data', d => (logs += d));
+for (let i = 0; i < 80 && !logs.includes('Local'); i++) await new Promise(r => setTimeout(r, 200));
+if (!logs.includes('Local')) { console.error(logs); process.exit(1); }
+
+process.on('unhandledRejection', () => {});
+const canal = process.env.NAVEGADOR ?? 'msedge';
+const nav = await chromium.launch({ channel: canal, headless: process.env.VISIVEL !== '1' });
+const ctx = await nav.newContext({ viewport: { width: 1360, height: 900 }, acceptDownloads: true, locale: 'pt-BR' });
+await ctx.addInitScript(() => { try { localStorage.setItem('sentinela-teste', '1'); } catch {} });
+const p = await ctx.newPage();
+const errosConsole = [];
+p.on('console', m => { if (m.type() === 'error' && !/401|Não autenticado|Faça login/.test(m.text())) errosConsole.push(m.text()); });
+p.on('pageerror', e => errosConsole.push(e.message));
+p.on('response', r => { if (r.status() >= 400 && !r.url().includes('googleapis.com')) errosConsole.push(`${r.status()} ${r.url()}`); });
+
+try {
+  await passo('cadastro cria conta e abre o painel', async () => {
+    await p.goto(BASE + '/');
+    await p.getByRole('button', { name: /Criar conta/ }).click();
+    await p.getByLabel('Nome').fill('Estudante E2E');
+    await p.getByLabel('E-mail').fill(EMAIL_A);
+    await p.getByLabel('Senha').fill(SENHA);
+    await p.getByRole('button', { name: 'Criar conta', exact: true }).click();
+    await p.getByRole('heading', { name: /Estudante/ }).waitFor();
+    esperar(await p.getByText('1.260').first().isVisible(), 'total de questões não aparece no painel');
+    await p.screenshot({ path: path.join(capturas, '01-painel.png') });
+  });
+
+  await passo('banco: filtros combinados e pesquisa textual', async () => {
+    await p.goto(BASE + '/questoes');
+    await p.getByRole('button', { name: 'Matemática', exact: true }).first().click();
+    await p.getByRole('button', { name: 'Reais', exact: true }).click();
+    await p.getByText(/210 questões/).waitFor();
+    await p.getByLabel('Pesquisar questões').fill('dízima');
+    await p.waitForTimeout(500);
+    const n = Number((await p.getByText(/\d+ quest(ão|ões)$/).first().textContent()).match(/\d+/)[0]);
+    esperar(n > 0 && n < 20, `pesquisa por "dízima" retornou ${n}`);
+    await p.screenshot({ path: path.join(capturas, '02-banco.png') });
+  });
+
+  let errada = '';
+  await passo('prática: acerto e erro com correção imediata e caderno de erros', async () => {
+    await p.goto(BASE + '/questoes/PS2026-MA-27');
+    await p.locator('.alternativas').waitFor();
+    await p.keyboard.press('5'); await p.keyboard.press('Enter');
+    await p.getByText('Resposta correta!').waitFor();
+    await p.goto(BASE + '/questoes/PS2022-MA-18');
+    await p.locator('.alternativas').waitFor();
+    await p.keyboard.press('1'); await p.keyboard.press('Enter');
+    await p.getByText('Resposta incorreta.').waitFor();
+    errada = 'PS2022-MA-18';
+    await p.goto(BASE + '/revisao');
+    await p.getByRole('button', { name: /No caderno \(1\)/ }).click();
+    esperar(await p.getByText(/Frações/).first().isVisible(), 'questão errada não entrou no caderno');
+  });
+
+  await passo('favoritar e listar favoritas', async () => {
+    await p.goto(BASE + '/questoes/PS2019-LP-01-N1');
+    await p.getByRole('button', { name: 'Favoritar' }).click();
+    await p.getByText('Adicionada aos favoritos').waitFor();
+    await p.goto(BASE + '/favoritas');
+    await p.getByText('PS2019-LP-01-N1').waitFor();
+  });
+
+  await passo('simulado: composição impossível é informada antes de criar', async () => {
+    await p.goto(BASE + '/simulados/novo');
+    await p.getByRole('button', { name: 'Só reais' }).click();
+    await p.getByRole('button', { name: '2013', exact: true }).click();
+    await p.getByLabel('Questões de LP').fill('25');
+    await p.getByText(/Não há questões suficientes|apenas \d+ questões/).first().waitFor();
+    esperar(await p.getByRole('button', { name: /Começar simulado/ }).isDisabled(), 'botão deveria estar desabilitado');
+  });
+
+  let simId = '';
+  await passo('simulado no formato oficial: criação com 15+15 reais', async () => {
+    await p.goto(BASE + '/simulados/novo');
+    await p.getByRole('button', { name: /Prova no formato oficial/ }).click();
+    await p.getByText('Composição possível.').waitFor();
+    await p.getByRole('button', { name: /Começar simulado/ }).click();
+    await p.waitForURL(/\/simulados\/(?!novo)[\w-]+$/);
+    simId = p.url().split('/').pop();
+    await p.getByText('0 de 30 respondidas').waitFor();
+    const s = await api(p, 'GET', `/api/simulados/${simId}`);
+    esperar(s.questoes.length === 30 && new Set(s.questoes).size === 30, 'quantidade/duplicatas');
+    const disc = s.questoes.map(id => id.split('-')[1]);
+    esperar(disc.filter(d => d === 'LP').length === 15 && disc.filter(d => d === 'MA').length === 15, 'distribuição por matéria incorreta');
+    esperar(s.questoes.every(id => !/-N\d$/.test(id)), 'havia inédita num simulado só de reais');
+  });
+
+  await passo('resolução: responder, marcar, salvar automaticamente e retomar após recarregar', async () => {
+    await p.locator('.alt').first().click();
+    await p.getByRole('button', { name: /Marcar/ }).click();
+    await p.getByRole('button', { name: /Próxima/ }).click();
+    await p.locator('.alt').nth(1).click();
+    await p.getByText(/2 de 30 respondidas/).waitFor();
+    await p.getByText('Progresso salvo').waitFor({ timeout: 8000 });
+    await p.waitForTimeout(1500);
+    await p.reload();
+    await p.getByText(/2 de 30 respondidas/).waitFor();
+    esperar(await p.locator('.mapa button.marc').count() === 1, 'marcação não foi restaurada');
+    esperar(await p.locator('.mapa button.atual').textContent() === '2', 'posição não foi restaurada');
+    await p.screenshot({ path: path.join(capturas, '03-resolucao.png') });
+  });
+
+  await passo('pausar oculta a questão e retomar continua', async () => {
+    await p.getByRole('button', { name: 'Pausar' }).click();
+    await p.getByText('Simulado pausado').waitFor();
+    esperar(await p.locator('.alternativas').count() === 0, 'alternativas visíveis durante a pausa');
+    await p.getByRole('button', { name: 'Retomar' }).first().click();
+    await p.locator('.alternativas').waitFor();
+  });
+
+  await passo('finalizar exige confirmação e apura o resultado', async () => {
+    await p.getByRole('button', { name: /Finalizar simulado/ }).click();
+    await p.getByText(/28 questões em branco/).waitFor();
+    await p.getByRole('button', { name: /Finalizar e ver resultado/ }).click();
+    await p.getByText(/de 30 certas/).waitFor();
+    const s = await api(p, 'GET', `/api/simulados/${simId}`);
+    esperar(s.status === 'finalizado' && Object.keys(s.correcoes).length === 30, 'apuração incompleta');
+    const certas = Object.values(s.correcoes).filter(c => c.correta).length;
+    esperar(certas === s.acertos && certas <= 2, `acertos inconsistentes (${certas} x ${s.acertos})`);
+    await p.screenshot({ path: path.join(capturas, '04-resultado.png') });
+  });
+
+  await passo('PDF: prova + gabarito gerado no navegador', async () => {
+    await p.getByRole('button', { name: 'PDF' }).click();
+    const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.getByRole('button', { name: /Gerar PDF/ }).click()]);
+    const destino = path.join(tmp, 'simulado.pdf');
+    await dl.saveAs(destino);
+    const buf = fs.readFileSync(destino);
+    esperar(buf.subarray(0, 4).toString() === '%PDF' && buf.length > 20000, `PDF inválido (${buf.length} bytes)`);
+    fs.copyFileSync(destino, path.join(capturas, 'simulado-gerado.pdf'));
+  });
+
+  await passo('modo estudo com correção imediata', async () => {
+    await p.goto(BASE + '/simulados/novo');
+    await p.getByRole('button', { name: /Treino rápido/ }).click();
+    await p.getByText('Composição possível.').waitFor();
+    await p.getByRole('button', { name: /Começar simulado/ }).click();
+    await p.waitForURL(/\/simulados\/(?!novo)[\w-]+$/);
+    await p.locator('.alt, .item-ce').first().waitFor();
+    if (await p.locator('.item-ce').count()) {
+      for (const b of await p.locator('.item-ce .ce-btn:first-child').all()) await b.click();
+    } else {
+      await p.locator('.alt').first().click();
+    }
+    await p.locator('.feedback').first().waitFor();
+    esperar(await p.locator('.alt:disabled, .ce-btn:disabled').count() > 0, 'resposta deveria travar após a correção');
+  });
+
+  await passo('biblioteca: listar, visualizar e baixar arquivos', async () => {
+    await p.goto(BASE + '/biblioteca');
+    await p.getByText('Provas por ano').waitFor();
+    const r = await p.request.get(BASE + '/arquivos/provas/Prova_6ano_PS2019.pdf');
+    esperar(r.status() === 200 && (r.headers()['content-type'] ?? '').includes('pdf'), 'download da prova falhou');
+    const m = await api(p, 'GET', '/api/biblioteca');
+    let falhas = 0;
+    for (const a of m.arquivos) { const rr = await p.request.head('http://localhost:' + PORTA + a.url); if (rr.status() !== 200) falhas++; }
+    esperar(falhas === 0, `${falhas} arquivos da biblioteca não abrem`);
+    await p.getByRole('button', { name: 'Ver' }).first().click();
+    await p.locator('iframe').waitFor();
+  });
+
+  await passo('desempenho reflete as respostas registradas', async () => {
+    await p.goto(BASE + '/desempenho');
+    await p.getByText('Aproveitamento geral').waitFor();
+    const e = await api(p, 'GET', '/api/estatisticas');
+    esperar(e.tentativas >= 32, `tentativas ${e.tentativas}`);
+  });
+
+  await passo('busca global (Ctrl+K)', async () => {
+    await p.keyboard.press('Control+k');
+    await p.getByLabel('Buscar').fill('PS2016-LP-22');
+    await p.locator('.paleta-item').first().waitFor();
+    await p.keyboard.press('Enter');
+    await p.waitForURL(/PS2016-LP-22/);
+    await p.getByText(/alternativas/i).first().waitFor();
+  });
+
+  await passo('tema escuro e celular sem rolagem horizontal', async () => {
+    const m = await ctx.newPage();
+    await m.setViewportSize({ width: 390, height: 844 });
+    for (const rota of ['/', '/questoes', '/simulados/novo', '/biblioteca', '/desempenho', `/simulados/${simId}`]) {
+      await m.goto(BASE + rota);
+      await m.waitForTimeout(700);
+      const larg = await m.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      if (larg > 1) { const largos = await m.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > window.innerWidth + 1).slice(0, 4).map(e => e.tagName + '.' + e.className)); throw new Error(`rolagem horizontal de ${larg}px em ${rota}: ${largos.join(' ')}`); }
+    }
+    await m.getByRole('button', { name: 'Abrir menu' }).click();
+    await m.getByRole('link', { name: 'Biblioteca' }).click();
+    await m.waitForURL(/biblioteca/);
+    await m.screenshot({ path: path.join(capturas, '05-celular.png') });
+    await m.emulateMedia({ colorScheme: 'dark' });
+    await m.goto(BASE + '/');
+    esperar(await m.evaluate(() => document.documentElement.dataset.tema) === 'escuro', 'tema escuro automático não aplicado');
+    await m.screenshot({ path: path.join(capturas, '06-escuro.png') });
+    await m.close();
+  });
+
+  await passo('isolamento: regras do Firestore impedem ler dados de outra conta', async () => {
+    const c2 = await nav.newContext();
+    await c2.addInitScript(() => { try { localStorage.setItem('sentinela-teste', '1'); } catch {} });
+    const p2 = await c2.newPage();
+    await p2.goto(BASE + '/');
+    await p2.getByRole('button', { name: /Criar conta/ }).click();
+    await p2.getByLabel('Nome').fill('Outro E2E');
+    await p2.getByLabel('E-mail').fill(EMAIL_B);
+    await p2.getByLabel('Senha').fill(SENHA);
+    await p2.getByRole('button', { name: 'Criar conta', exact: true }).click();
+    await p2.getByRole('heading', { name: /Outro/ }).waitFor();
+    const e = await api(p2, 'GET', '/api/estatisticas');
+    esperar(e.tentativas === 0, 'a segunda conta viu respostas da primeira');
+    const a = await tokenRest(EMAIL_A), b = await tokenRest(EMAIL_B);
+    const base = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/usuarios/${a.localId}/simulados`;
+    const alheio = await fetch(base, { headers: { Authorization: `Bearer ${b.idToken}` } });
+    esperar(alheio.status === 403, `leitura de dados de outra conta retornou ${alheio.status}`);
+    const anonimo = await fetch(base);
+    esperar(anonimo.status === 403, `leitura sem login retornou ${anonimo.status}`);
+    const proprio = await fetch(base, { headers: { Authorization: `Bearer ${a.idToken}` } });
+    esperar(proprio.status === 200, `leitura dos próprios dados retornou ${proprio.status}`);
+    const forjada = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/usuarios/${b.localId}/respostas`, { method: 'POST', headers: { Authorization: `Bearer ${b.idToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { q: { stringValue: 'X' }, c: { integerValue: '7' } } }) });
+    esperar(forjada.status === 403, `gravação fora do formato retornou ${forjada.status}`);
+    await p2.goto(BASE + '/configuracoes');
+    await p2.getByRole('button', { name: /Excluir minha conta/ }).click();
+    await p2.getByLabel('Senha para confirmar').fill(SENHA);
+    await p2.getByRole('button', { name: 'Excluir tudo' }).click();
+    await p2.getByRole('button', { name: /Criar conta/ }).waitFor();
+    await c2.close();
+  });
+
+  await passo('excluir conta apaga os dados e o acesso', async () => {
+    await p.goto(BASE + '/configuracoes');
+    await p.getByRole('button', { name: /Excluir minha conta/ }).click();
+    await p.getByLabel('Senha para confirmar').fill(SENHA);
+    await p.getByRole('button', { name: 'Excluir tudo' }).click();
+    await p.getByRole('button', { name: /Criar conta/ }).waitFor();
+    const r = await tokenRest(EMAIL_A);
+    esperar(!r.idToken, 'a conta ainda permite login após a exclusão');
+  });
+
+  await passo('sem erros de JavaScript no console', async () => { esperar(errosConsole.length === 0, errosConsole.slice(0, 3).join(' | ')); });
+} finally {
+  await nav.close();
+  servidor.kill();
+}
+const falhas = resultados.filter(r => !r.ok);
+fs.writeFileSync(path.join(capturas, 'resultado.json'), JSON.stringify(resultados, null, 1));
+console.log(`\n${resultados.length - falhas.length}/${resultados.length} passos aprovados`);
+process.exit(falhas.length ? 1 : 0);

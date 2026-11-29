@@ -1,0 +1,209 @@
+﻿disciplina;subassunto;frequencia_total;pct_da_disciplina;n_provas_em_que_aparece;anos;PS2019;PS2020;PS2021;PS2022;PS2023;PS2024;PS2025;PS2026;media_por_prova_2023_2026;media_por_prova_2019_2022
+Matemática;Princípio multiplicativo (contagem);3;2.5;3;2019, 2023, 2024;1;0;0;0;1;1;0;0;0.5;0.25
+Matemática;Mínimo múltiplo comum;3;2.5;3;2019, 2023, 2026;1;0;0;0;1;0;0;1;0.5;0.25
+Matemática;Máximo divisor comum;3;2.5;3;2019, 2021, 2024;1;0;1;0;0;1;0;0;0.25;0.5
+Matemática;Proporcionalidade com tempo;2;1.7;2;2019, 2020;1;1;0;0;0;0;0;0;0.0;0.5
+Matemática;Porcentagem de parte do total;2;1.7;2;2019, 2020;1;1;0;0;0;0;0;0;0.0;0.5
+Matemática;Princípio multiplicativo (contagem com restrições);2;1.7;2;2021, 2022;0;0;1;1;0;0;0;0;0.0;0.5
+Matemática;Sistema de numeração romana;2;1.7;2;2021, 2023;0;0;1;0;1;0;0;0;0.25;0.25
+Matemática;Calendário e restos da divisão por 7;2;1.7;2;2022, 2026;0;0;0;1;0;0;0;1;0.25;0.25
+Matemática;Potenciação (quadrados) e padrões numéricos;2;1.7;2;2025, 2026;0;0;0;0;0;0;1;1;0.5;0.0
+Matemática;Proporção com decimais e unidades (g, kg, mL, L, dúzia);1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Matemática;Notação com potências de 10,  medidas de massa;1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Matemática;Área (m² ↔ cm²);1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Matemática;Perímetro do retângulo com decimais;1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Matemática;Fração de quantidade;1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Matemática;Sequência (dobro) e soma;1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Matemática;Fração de um total;1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Matemática;Volume (cm³) x capacidade (L);1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Matemática;Sistema de numeração decimal (ordens, classes, valor absoluto e posicional);1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Matemática;Porcentagem de total a partir de infográfico;1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Matemática;Sistema de numeração decimal (maior/menor número com algarismos dados);1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Matemática;Critérios de divisibilidade;1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Matemática;Problema com decimais e sistema monetário;1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Matemática;Unidades de tempo (horários);1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Matemática;Expressões numéricas com frações, decimais e potências;1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Matemática;Área de retângulo e quadrado com frações;1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Matemática;Capacidade (L ↔ mL);1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Matemática;Tabela de frequências e fração;1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Matemática;Contagem (combinações com repetição);1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Matemática;Capacidade e tempo,  frações;1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Matemática;Comparação de custos (equação simples por tentativa);1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Matemática;Princípio multiplicativo (permutações);1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Matemática;Diagrama de Venn (inclusão-exclusão);1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Matemática;Propriedade associativa;1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Matemática;Mínimo múltiplo comum com tempo;1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Matemática;Dízimas periódicas;1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Matemática;Número misto e fração imprópria;1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Matemática;Desconto percentual (distributividade);1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Matemática;Soma de frações e inverso (conceito ensinado no enunciado);1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Matemática;Área do retângulo e do triângulo;1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Matemática;Multiplicação/divisão com decimais;1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Matemática;Conversão de unidades de comprimento (não métricas);1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Matemática;Unidades de tempo (fusos horários);1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Matemática;Capacidade (mL ↔ L) e arredondamento para cima;1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Matemática;Aumento e desconto sucessivos;1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Matemática;Sistema de numeração romana (e sistemas aditivos);1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Matemática;Estimativa/intervalo de frações;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Matemática;Unidades de tempo;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Matemática;Soma de frações e decimais finitos x dízimas;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Matemática;Divisão com decimais,  área do retângulo;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Matemática;Gráfico de barras – variações;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Matemática;Projeção a partir de menor aumento;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Matemática;Nova porcentagem após acréscimo;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Matemática;Área e perímetro de retângulo e losango,  fração/porcentagem;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Matemática;Tabela + porcentagem de crescimento;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Matemática;Tabela + porcentagem/fração;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Matemática;Calendário, anos bissextos e restos;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Matemática;Faces, vértices e arestas de poliedro composto;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Matemática;Dízimas periódicas e fração geratriz;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Matemática;Fatoração em primos,  volume de paralelepípedo;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Matemática;Proporcionalidade com medidas (g, kg, L);1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Matemática;Volume (m³ → L) e massa;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Matemática;Valor anterior a um aumento percentual (deflacionar);1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Matemática;Aumentos percentuais sucessivos;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Matemática;Unidades de tempo (horas e minutos);1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Matemática;Área de figura composta e arredondamento para cima;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Matemática;Tabela de dupla entrada / organização de dados;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Matemática;Porcentagem de um subgrupo;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Matemática;Diferença e variação (raciocínio com decimais);1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Matemática;Volume x capacidade (cm³ ↔ mL),  sólidos;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Matemática;Divisibilidade e padrões numéricos;1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Matemática;Conjuntos numéricos,  dízima periódica;1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Matemática;Sequências e padrões,  paridade;1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Matemática;Medidas de massa (mg, cg, dg, g, kg) e capacidade;1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Matemática;Gráfico + frações/porcentagem;1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Matemática;Porcentagem de um total;1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Matemática;Grandezas inversamente proporcionais,  unidades de tempo;1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Matemática;Área de retângulo e losango (triângulos);1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Matemática;Adição/subtração e ordenação na reta numérica;1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Matemática;Razão percentual;1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Matemática;Aumento percentual e nova razão;1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Matemática;Porcentagem de diferença;1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Matemática;Multiplicação e fatorial;1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Matemática;Paridade e divisibilidade com fatoração;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Matemática;Efeito de somar/multiplicar/dividir por número maior que 1,  dízima periódica;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Matemática;Contagem com conjuntos (princípio inclusão-exclusão);1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Matemática;Fração de quantidade e 'restante';1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Matemática;Unidades de tempo (horas e minutos) e velocidade;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Matemática;Gráfico de setores, porcentagem x fração;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Matemática;Volume x capacidade (m³ ↔ L), vazão, tempo;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Matemática;Área do quadrado e do retângulo;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Matemática;Diagrama de Venn – diferença de conjuntos;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Matemática;Porcentagem de quantidades e comparação com meta;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Matemática;Calendário e contagem de dias;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Matemática;Porcentagem e média;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Matemática;Faces, vértices e arestas,  relação de Euler;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Matemática;Propriedades das potências e fatoração em primos;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Matemática;Comparação de frações;1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Matemática;Divisão com decimais;1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Matemática;Multiplicação com decimais;1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Matemática;Conversão de unidades de comprimento (não métricas → métricas);1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Matemática;Área do retângulo e variação percentual;1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Matemática;Composição de valores com cédulas;1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Matemática;Medidas de capacidade (múltiplos e submúltiplos do litro);1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Matemática;Interseção (inclusão-exclusão);1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Matemática;Área de paralelogramo/triângulo por decomposição;1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Matemática;Área composta;1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Matemática;Poliedros de Platão (faces, arestas, vértices);1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Matemática;Divisão de frações e frações compostas;1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Português;Sinônimos em contexto;6;5.0;6;2021, 2022, 2023, 2024, 2025, 2026;0;0;1;1;1;1;1;1;1.0;0.5
+Português;Objetivo/finalidade do texto;4;3.3;4;2021, 2022, 2023, 2025;0;0;1;1;1;0;1;0;0.5;0.5
+Português;Usos dos porquês;4;3.3;4;2021, 2024, 2025, 2026;0;0;1;0;0;1;1;1;0.75;0.25
+Português;Equivalência semântica entre frases (paráfrase);3;2.5;3;2020, 2024, 2025;0;1;0;0;0;1;1;0;0.5;0.25
+Português;Ideia central;3;2.5;2;2021, 2022;0;0;1;2;0;0;0;0;0.0;0.75
+Português;Informação explícita;3;2.5;1;2024;0;0;0;0;0;3;0;0;0.75;0.0
+Português;Relação fato/consequência;2;1.7;2;2019, 2025;1;0;0;0;0;0;1;0;0.25;0.25
+Português;Significado de palavra pelo contexto;2;1.7;2;2020, 2024;0;1;0;0;0;1;0;0;0.25;0.25
+Português;Moral da fábula;2;1.7;2;2021, 2024;0;0;1;0;0;1;0;0;0.25;0.25
+Português;Inferência (motivação de personagem);1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Português;Ironia, intenção, função de palavras;1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Português;Referenciação (pronome demonstrativo 'aquilo');1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Português;Adjetivo e o termo que ele especifica;1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Português;Opinião x fato,  ironia em tirinha;1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Português;Valor semântico de oração (finalidade);1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Português;Mesma classe gramatical (verbos);1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Português;Anúncio publicitário: estratégias de persuasão;1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Português;Ordem/organização das informações;1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Português;Função do 'que' (conjunção integrante x pronome relativo);1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Português;Relações de inclusão, exclusão, alternância, oposição, simetria;1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Português;Advérbio;1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Português;Reescrita com conectivo causal ('já que' → 'como');1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Português;Relações entre textos (analogia);1;0.8;1;2019;1;0;0;0;0;0;0;0;0.0;0.25
+Português;Ideias do texto (principal x secundárias,  fato x opinião);1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Português;Moral/objetivo da fábula;1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Português;Finalidade e causa (orações reduzidas);1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Português;Ideias de textos multimodais;1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Português;Ideia implícita e conectivo adequado ('mas');1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Português;Variação linguística x norma,  acentuação;1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Português;Acentuação gráfica (monossílabos, oxítonas, paroxítonas, proparoxítonas);1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Português;Sentido global de poema;1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Português;Finalidade comum de dois textos;1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Português;Causa, finalidade, paráfrase;1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Português;Elementos constituintes da narrativa;1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Português;Referenciação (pronomes que retomam termos);1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Português;Interpretação de hino/poema cívico;1;0.8;1;2020;0;1;0;0;0;0;0;0;0.0;0.25
+Português;Informação explícita x extrapolação,  narrador;1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Português;Leitura de cartaz (texto multimodal);1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Português;Sinônimos de verbos em contexto;1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Português;Artigo definido x indefinido,  adjetivo,  relação entre ideias;1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Português;Grafia de palavras (s/z, ss/ç, dígrafos);1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Português;Verbo: tempo e modo (certeza, possibilidade, futuro);1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Português;Mudança de sentido por deslocamento de palavra ('só');1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Português;Oposição/concessão, explicação, acréscimo;1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Português;Humor: sentido literal x figurado;1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Português;Causa/consequência, finalidade e objetivo do texto;1;0.8;1;2021;0;0;1;0;0;0;0;0;0.0;0.25
+Português;Tipo narrativo (sequência temporal),  cordel;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Português;Informação explícita (datas e fatos);1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Português;Relação de causa/consequência entre orações;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Português;Atitude das personagens (inferência);1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Português;Relação entre personagens;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Português;Julgamento de afirmações (explícito x extrapolação);1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Português;Informações explícitas e implícitas;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Português;Porquês, s/sc/ç/ss (descesse, espesso);1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Português;Relação entre orações expressa por conjunção;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Português;Intertextualidade / comparação entre textos;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Português;Leitura de imagem e de poema/hino;1;0.8;1;2022;0;0;0;1;0;0;0;0;0.0;0.25
+Português;Informações explícitas e inferências;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Português;Adjetivo, substantivo, verbo, advérbio, preposição, artigo;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Português;Compreensão de texto institucional;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Português;Inferência a partir de lista;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Português;Ideia principal de tirinha;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Português;Humor e implícitos;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Português;Parônimos (despensa/dispensa), grafia, porquês, onde/aonde;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Português;Fábula: personagens e moral;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Português;Acentuação gráfica (paroxítonas terminadas em ditongo, oxítonas, hiato);1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Português;Relação de causa ('como' causal);1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Português;Cartaz: finalidade;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Português;Verbo: tempos e modos (futuro do subjuntivo);1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Português;Interpretação de citações;1;0.8;1;2023;0;0;0;0;1;0;0;0;0.25;0.0
+Português;Ideia principal/tese;1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Português;Síntese de parágrafo;1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Português;Ideia principal x ideias secundárias;1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Português;Relação de explicação/causa entre períodos;1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Português;Grafia e acentuação (por diante, discípulos, aprendizes, conexão);1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Português;Adjetivo, substantivo, pronome, advérbio, verbo;1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Português;Causa/consequência, paráfrase, destinatário, conectivo 'pois';1;0.8;1;2024;0;0;0;0;0;1;0;0;0.25;0.0
+Português;Substantivo, verbo, adjetivo, pronome, advérbio, conjunção, artigo;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Português;Preenchimento de lacunas por coerência;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Português;Relações de causa/consequência e oposição entre orações;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Português;Tipo narrativo e seus elementos;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Português;Leitura de cartaz (texto multimodal) e inferência;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Português;Pronome oblíquo e referência;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Português;Informações explícitas e implícitas (inferência);1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Português;Grafia de palavras e locuções (pus, em cima, entreabertas, debaixo);1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Português;Relações de finalidade, consequência e oposição em versos;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Português;Interpretação de citações, provérbios e frases;1;0.8;1;2025;0;0;0;0;0;0;1;0;0.25;0.0
+Português;Ideia principal;1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Português;Comparação entre ideias do texto;1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Português;Sentido de expressão pelo contexto;1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Português;Conjunção causal 'porque';1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Português;Fatos da narrativa;1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Português;Conflito;1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Português;Sequência dos fatos (enredo);1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Português;Linguagem figurada / sentido conotativo;1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Português;Porquês, acentuação e grafia (deixa, exercícios, em torno x entorno);1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Português;Substantivo, verbo, adjetivo, conjunção;1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Português;Referenciação (retomada de termos);1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Português;Julgamento de afirmações sobre o texto;1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0
+Português;Conectivos: quando, por isso, no entanto, assim,  relação de consequência;1;0.8;1;2026;0;0;0;0;0;0;0;1;0.25;0.0

@@ -1,0 +1,39 @@
+rules_version = '2';
+// Cada estudante só lê e grava os próprios dados, com validação de formato e tamanho.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function dono(uid) { return request.auth != null && request.auth.uid == uid; }
+    function texto(v, max) { return v is string && v.size() <= max; }
+    function iso(v) { return v is string && v.size() >= 20 && v.size() <= 30; }
+
+    match /usuarios/{uid} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid)
+        && request.resource.data.keys().hasOnly(['nome', 'criadoEm', 'pref'])
+        && (!('nome' in request.resource.data) || texto(request.resource.data.nome, 60))
+        && (!('pref' in request.resource.data) || (request.resource.data.pref.metaDiaria is int && request.resource.data.pref.metaSemanalSimulados is int));
+
+      match /respostas/{id} {
+        allow read, delete: if dono(uid);
+        allow create: if dono(uid)
+          && request.resource.data.keys().hasOnly(['q', 'r', 'c', 'p', 't', 'ctx', 's', 'em'])
+          && texto(request.resource.data.q, 40) && texto(request.resource.data.r, 200)
+          && request.resource.data.c in [0, 1] && request.resource.data.p is number && request.resource.data.p >= 0 && request.resource.data.p <= 1
+          && request.resource.data.ctx in ['pratica', 'revisao', 'simulado'] && iso(request.resource.data.em);
+        allow update: if false;
+      }
+      match /simulados/{id} {
+        allow read, delete: if dono(uid);
+        allow create, update: if dono(uid)
+          && texto(request.resource.data.titulo, 100) && texto(request.resource.data.config, 20000)
+          && texto(request.resource.data.estado, 200000) && request.resource.data.questoes is list && request.resource.data.questoes.size() <= 120
+          && request.resource.data.status in ['andamento', 'finalizado'];
+      }
+      match /favoritos/{id} { allow read, delete: if dono(uid); allow create, update: if dono(uid) && id.size() <= 40 && iso(request.resource.data.em); }
+      match /anotacoes/{id} { allow read, delete: if dono(uid); allow create, update: if dono(uid) && id.size() <= 40 && texto(request.resource.data.texto, 4000); }
+      match /revisao/{id} { allow read, delete: if dono(uid); allow create, update: if dono(uid) && id.size() <= 40 && request.resource.data.caixa is int; }
+      match /salvos/{id} { allow read, delete: if dono(uid); allow create, update: if dono(uid) && texto(request.resource.data.nome, 60) && request.resource.data.tipo in ['filtro', 'modelo'] && texto(request.resource.data.dados, 20000); }
+    }
+    match /{caminho=**} { allow read, write: if false; }
+  }
+}
