@@ -1,6 +1,6 @@
 # Sentinela · plataforma de estudos para o Colégio Militar Tiradentes
 
-**[▶ Acessar a plataforma](https://macaxerass.github.io/sentinela-cmt/)**
+**[▶ Acessar a plataforma](https://leoesquivelcouto.github.io/sentinela-cmt/)**
 
 Sentinela é uma plataforma web para quem vai fazer o **Exame Intelectual do 6º ano do Colégio Militar Tiradentes (PMDF)**. Ela reúne todas as provas de 2013 a 2026 em um banco de questões auditado. Para cada questão oficial, há duas questões inéditas no mesmo estilo.
 
