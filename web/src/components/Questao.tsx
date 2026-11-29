@@ -4,14 +4,23 @@ import type { Questao, Resposta, Texto } from '../../../shared/types.ts';
 import { DISCIPLINAS, isSimulavel } from '../../../shared/types.ts';
 import { corrigir } from '../../../shared/grading.ts';
 import { Modal, SeloOrigem } from './ui.tsx';
-import { url } from '../backend.ts';
+import { url, urlProvaCurso } from '../backend.ts';
 
 export function urlProva(arquivo: string) {
-  return url('arquivos/provas/' + arquivo.split('/').pop());
+  return urlProvaCurso(arquivo);
 }
 
 function Paragrafos({ texto }: { texto: string }) {
   return <>{texto.split('\n').filter(l => l.trim()).map((l, i) => <p key={i}>{l}</p>)}</>;
+}
+
+/** Texto como na prova, linha a linha e numerado, porque os itens citam "linha N". */
+function LinhasNumeradas({ texto }: { texto: string }) {
+  return (
+    <ol className="linhas-numeradas">
+      {texto.split('\n').map((l, i) => <li key={i}><span className="n" aria-hidden>{i + 1}</span><span>{l}</span></li>)}
+    </ol>
+  );
 }
 
 export function VisualizadorPdf({ url, pagina, titulo, onFechar }: { url: string; pagina?: number | null; titulo: string; onFechar: () => void }) {
@@ -32,7 +41,7 @@ export function TextoApoio({ t, inicialRecolhido }: { t: Texto; inicialRecolhido
       </h4>
       <div className="corpo-texto">
         {t.tipo === 'resumo' && <p className="mini suave" style={{ fontStyle: 'italic' }}>Resumo — o texto original é de terceiros e não é reproduzido aqui.</p>}
-        <Paragrafos texto={t.conteudo} />
+        {t.linhasNumeradas ? <LinhasNumeradas texto={t.conteudo} /> : <Paragrafos texto={t.conteudo} />}
         {t.figuras.map(f => <div className="figura" key={f.src}><img src={url(f.src)} alt="Figura do texto de apoio" loading="lazy" width={f.w} height={f.h} /></div>)}
       </div>
       <div className="linha mini suave" style={{ marginTop: 6 }}>

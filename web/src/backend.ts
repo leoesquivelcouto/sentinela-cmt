@@ -28,13 +28,31 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
 
+// ------------------------------------------------------------------ curso ativo
+// Cada curso tem seus dados estáticos e seu espaço de progresso no Firestore.
+// O CMT (primeiro curso) guarda o progresso na raiz do usuário; os demais em usuarios/{uid}/cursos/{slug}.
+export interface DestinoCurso { slug: string; dados: string; biblioteca: string; provas: string; progresso: 'raiz' | 'curso' }
+let curso: DestinoCurso = { slug: 'cmt-6ano', dados: 'data/', biblioteca: 'arquivos/biblioteca.json', provas: 'arquivos/provas/', progresso: 'raiz' };
+export const COLECOES = ['respostas', 'simulados', 'favoritos', 'anotacoes', 'revisao', 'salvos'];
+
+/** Troca o curso ativo; descarta o banco e o cache de respostas do curso anterior. */
+export function definirCurso(d: DestinoCurso) {
+  if (d.slug === curso.slug) return;
+  curso = d; banco = null; cache = null;
+}
+export const cursoAtivo = () => curso.slug;
+/** Endereço de um PDF de prova do curso ativo. */
+export const urlProvaCurso = (arquivo: string) => url(curso.provas + arquivo.split('/').pop());
+
 // ------------------------------------------------------------------ dados estáticos
 let banco: { questoes: Questao[]; textos: Record<string, Texto>; porId: Map<string, Questao> } | null = null;
 async function carregarBanco() {
   if (banco) return banco;
-  const [q, t] = await Promise.all([fetch(url('data/questoes.json')).then(r => r.json()), fetch(url('data/textos.json')).then(r => r.json())]);
-  banco = { questoes: q, textos: t, porId: new Map((q as Questao[]).map(x => [x.id, x])) };
-  return banco;
+  const pedido = curso.slug;
+  const [q, t] = await Promise.all([fetch(url(curso.dados + 'questoes.json')).then(r => r.json()), fetch(url(curso.dados + 'textos.json')).then(r => r.json())]);
+  const novo = { questoes: q, textos: t, porId: new Map((q as Questao[]).map(x => [x.id, x])) };
+  if (pedido === curso.slug) banco = novo;
+  return novo;
 }
 
 // ------------------------------------------------------------------ sessão
@@ -46,8 +64,9 @@ const prontoAuth = new Promise<void>(ok => onAuthStateChanged(auth, u => {
 onAuthStateChanged(auth, u => { if (!u) window.dispatchEvent(new CustomEvent('sessao-expirada')); });
 const perfilDe = (u: User) => ({ id: u.uid, usuario: u.email ?? '', nome: u.displayName || (u.email ?? '').split('@')[0] });
 function exigir(): User { if (!usuarioAtual) throw new ErroApi(401, 'Faça login para continuar.'); return usuarioAtual; }
-const col = (nome: string) => collection(db, 'usuarios', exigir().uid, nome);
-const docU = (nome: string, id: string) => doc(db, 'usuarios', exigir().uid, nome, id);
+const escopo = (uid: string): string[] => (curso.progresso === 'raiz' ? ['usuarios', uid] : ['usuarios', uid, 'cursos', curso.slug]);
+const col = (nome: string) => { const [a, ...r] = escopo(exigir().uid); return collection(db, a, ...r, nome); };
+const docU = (nome: string, id: string) => { const [a, ...r] = escopo(exigir().uid); return doc(db, a, ...r, nome, id); };
 
 const MSG_AUTH: Record<string, string> = {
   'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/wrong-password': 'Senha incorreta.', 'auth/user-not-found': 'E-mail ou senha incorretos.',
@@ -132,9 +151,14 @@ const rotas: Rota[] = [
   ['POST', /^\/api\/auth\/excluir$/, async (_m, c) => {
     const u = exigir();
     try { await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email!, String(c.senha ?? ''))); } catch (e) { throw traduzir(e); }
-    for (const nome of ['respostas', 'simulados', 'favoritos', 'anotacoes', 'revisao', 'salvos']) {
-      const docs = (await getDocs(col(nome))).docs;
-      for (let i = 0; i < docs.length; i += 400) { const b = writeBatch(db); docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); }
+    // progresso de todos os cursos: o do CMT na raiz e o dos demais em cursos/{slug}
+    const { CURSOS, disponivel } = await import('./plataforma/cursos.ts');
+    const escopos = [['usuarios', u.uid], ...CURSOS.filter(c => disponivel(c) && c.slug !== 'cmt-6ano').map(c => ['usuarios', u.uid, 'cursos', c.slug])];
+    for (const [a, ...r] of escopos) {
+      for (const nome of COLECOES) {
+        const docs = (await getDocs(collection(db, a, ...r, nome))).docs;
+        for (let i = 0; i < docs.length; i += 400) { const b = writeBatch(db); docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); }
+      }
     }
     await deleteDoc(doc(db, 'usuarios', u.uid));
     await deleteUser(u);
@@ -142,9 +166,9 @@ const rotas: Rota[] = [
   }],
 
   ['GET', /^\/api\/banco$/, async () => { const b = await carregarBanco(); return { questoes: b.questoes, textos: b.textos }; }],
-  ['GET', /^\/api\/auditoria$/, async () => fetch(url('data/auditoria_estrutural.json')).then(r => r.json())],
+  ['GET', /^\/api\/auditoria$/, async () => fetch(url(curso.dados + 'auditoria_estrutural.json')).then(r => r.json())],
   ['GET', /^\/api\/biblioteca$/, async () => {
-    const m = await fetch(url('arquivos/biblioteca.json')).then(r => r.json());
+    const m = await fetch(url(curso.biblioteca)).then(r => r.json());
     m.arquivos = m.arquivos.map((a: any) => ({ ...a, url: url(a.url.replace(/^\//, '')) }));
     return m;
   }],

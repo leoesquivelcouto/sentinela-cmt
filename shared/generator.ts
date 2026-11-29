@@ -2,7 +2,8 @@ import { filtrar, type EstadoUsuario, type FiltroQuestoes } from './filters.ts';
 import { rng, shuffle } from './rng.ts';
 import { isSimulavel, type Questao, DISCIPLINAS } from './types.ts';
 
-export type Dimensao = 'disciplina' | 'assunto' | 'origem' | 'dificuldade';
+/** `area` usa o campo subassunto (ex.: área de conhecimento do edital). */
+export type Dimensao = 'disciplina' | 'assunto' | 'origem' | 'dificuldade' | 'area';
 export type Ordem = 'agrupada' | 'aleatoria' | 'prova';
 
 export interface ConfigSimulado {
@@ -13,6 +14,8 @@ export interface ConfigSimulado {
   /** Seleção manual: ignora filtros e cotas, usa exatamente estas questões. */
   manual?: string[];
   ordem?: Ordem;
+  /** Ordem dos blocos na ordenação agrupada: áreas (subassunto) e disciplinas, na sequência desejada. */
+  prioridade?: string[];
   seed?: number;
 }
 
@@ -23,14 +26,14 @@ export type ResultadoGeracao =
 export const MAX_QUESTOES = 120;
 
 const valorDim = (q: Questao, d: Dimensao): string =>
-  d === 'disciplina' ? q.disciplina : d === 'assunto' ? q.assunto : d === 'origem' ? q.origem : q.dificuldade;
+  d === 'disciplina' ? q.disciplina : d === 'assunto' ? q.assunto : d === 'origem' ? q.origem : d === 'area' ? q.subassunto : q.dificuldade;
 
-const ROTULO: Record<Dimensao, string> = { disciplina: 'matéria', assunto: 'assunto', origem: 'origem', dificuldade: 'dificuldade' };
+const ROTULO: Record<Dimensao, string> = { disciplina: 'matéria', assunto: 'assunto', origem: 'origem', dificuldade: 'dificuldade', area: 'área' };
 const nomeCat = (d: Dimensao, c: string) =>
-  d === 'disciplina' ? DISCIPLINAS[c as 'LP'] ?? c : d === 'origem' ? (c === 'real' ? 'questões reais' : 'questões inéditas') : c;
+  d === 'disciplina' ? DISCIPLINAS[c] ?? c : d === 'origem' ? (c === 'real' ? 'questões reais' : 'questões inéditas') : c;
 
 /** Ordena mantendo juntas as questões que usam o mesmo texto de apoio. */
-export function ordenar(qs: Questao[], ordem: Ordem, rand: () => number): Questao[] {
+export function ordenar(qs: Questao[], ordem: Ordem, rand: () => number, prioridade?: string[]): Questao[] {
   const chaveProva = (q: Questao) => `${q.prova}-${q.disciplina}-${String(q.numero ?? 99).padStart(2, '0')}-${q.id}`;
   if (ordem === 'prova') return qs.slice().sort((a, b) => chaveProva(a).localeCompare(chaveProva(b)));
   // agrupa por texto de apoio principal
@@ -42,7 +45,10 @@ export function ordenar(qs: Questao[], ordem: Ordem, rand: () => number): Questa
   }
   let blocos = shuffle([...grupos.values()], rand).map(g => g.sort((a, b) => chaveProva(a).localeCompare(chaveProva(b))));
   if (ordem === 'agrupada') {
-    const ordemDisc = (b: Questao[]) => (b[0].disciplina === 'LP' ? 0 : 1);
+    const pos = (v: string) => { const i = prioridade?.indexOf(v) ?? -1; return i < 0 ? 99 : i; };
+    const ordemDisc = prioridade?.length
+      ? (b: Questao[]) => pos(b[0].subassunto) * 100 + pos(b[0].disciplina)
+      : (b: Questao[]) => (b[0].disciplina === 'LP' ? 0 : 1);
     blocos = blocos.sort((a, b) => ordemDisc(a) - ordemDisc(b));
   }
   return blocos.flat();
@@ -59,7 +65,7 @@ export function gerarSimulado(banco: Questao[], cfg: ConfigSimulado, u?: EstadoU
     if (invalidas.length) return { ok: false, erro: 'Há questões selecionadas que não podem entrar em simulados.', detalhes: invalidas.map(i => `${i}: sem gabarito válido ou inexistente`), disponiveis: ids.length - invalidas.length };
     if (ids.length > MAX_QUESTOES) return { ok: false, erro: `O limite é de ${MAX_QUESTOES} questões por simulado.`, detalhes: [], disponiveis: ids.length };
     const qs = ids.map(i => porId.get(i)!);
-    return { ok: true, ids: ordenar(qs, cfg.ordem ?? 'agrupada', rand).map(q => q.id), disponiveis: ids.length };
+    return { ok: true, ids: ordenar(qs, cfg.ordem ?? 'agrupada', rand, cfg.prioridade).map(q => q.id), disponiveis: ids.length };
   }
 
   const pool = filtrar(banco.filter(isSimulavel), cfg.filtros, u);
@@ -129,7 +135,7 @@ export function gerarSimulado(banco: Questao[], cfg: ConfigSimulado, u?: EstadoU
       }
     }
     if (escolhidas.length === total && deficit(falta) === 0) {
-      return { ok: true, ids: ordenar(escolhidas, cfg.ordem ?? 'agrupada', rand).map(q => q.id), disponiveis: pool.length };
+      return { ok: true, ids: ordenar(escolhidas, cfg.ordem ?? 'agrupada', rand, cfg.prioridade).map(q => q.id), disponiveis: pool.length };
     }
   }
   return {

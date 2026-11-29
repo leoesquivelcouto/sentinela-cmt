@@ -1,57 +1,32 @@
 // Curso "Colégio Militar Tiradentes · 6º ano": ambiente completo, montado pela
-// plataforma em /cursos/cmt-6ano. As páginas do curso continuam usando os próprios
-// caminhos ("/questoes", "/simulados"…) e a base é acrescentada por BaseCurso.
-import { Suspense, lazy, useEffect } from 'react';
-import { Route, Routes } from 'react-router-dom';
-import { AlertTriangle } from 'lucide-react';
-import { useApp } from '../../store.tsx';
-import { Abertura, Carregando, Vazio } from '../../components/ui.tsx';
-import { BaseCurso, Navigate } from '../../plataforma/navegacao.tsx';
-import { registrarAcesso } from '../../plataforma/cursos.ts';
-import { Layout } from './Layout.tsx';
+// plataforma em /cursos/cmt-6ano. As páginas de estudo são as comuns a todos os cursos
+// (cursos/comum); aqui fica só a configuração do curso.
+import { AmbienteCurso } from '../comum/AmbienteCurso.tsx';
+import type { ConfigCurso } from '../../plataforma/configCurso.tsx';
 
 export const SLUG = 'cmt-6ano';
 export const BASE = `/cursos/${SLUG}`;
 
-const Painel = lazy(() => import('./paginas/Painel.tsx'));
-const Questoes = lazy(() => import('./paginas/Questoes.tsx'));
-const QuestaoPagina = lazy(() => import('./paginas/QuestaoPagina.tsx'));
-const Simulados = lazy(() => import('./paginas/Simulados.tsx'));
-const NovoSimulado = lazy(() => import('./paginas/NovoSimulado.tsx'));
-const Resolver = lazy(() => import('./paginas/Resolver.tsx'));
-const Biblioteca = lazy(() => import('./paginas/Biblioteca.tsx'));
-const Desempenho = lazy(() => import('./paginas/Desempenho.tsx'));
-const Revisao = lazy(() => import('./paginas/Revisao.tsx'));
-const Configuracoes = lazy(() => import('./paginas/Configuracoes.tsx'));
+export const CONFIG_CMT: ConfigCurso = {
+  slug: SLUG,
+  marca: 'CMT · 6º ANO',
+  instituicao: 'Preparação para o Colégio Militar Tiradentes – 6º ano',
+  disciplinas: [{ id: 'LP', nome: 'Português' }, { id: 'MA', nome: 'Matemática' }],
+  dados: 'data/',
+  biblioteca: 'arquivos/biblioteca.json',
+  provas: 'arquivos/provas/',
+  progresso: 'raiz',
+  porMateriaInicial: { LP: 10, MA: 10 },
+  rotuloOrdemAgrupada: 'Português, depois Matemática',
+  resumoBiblioteca: '14 provas oficiais para ver e baixar',
+  modelos: [
+    { nome: 'Prova no formato oficial', descricao: '30 reais · 15 Português + 15 Matemática · 3 h', cfg: { origem: 'real', total: 30, dist: 'materia', porMateria: { LP: 15, MA: 15 }, modo: 'prova', cronometro: true, limite: 180, titulo: 'Prova no formato oficial' } },
+    { nome: 'Treino rápido', descricao: '10 questões misturadas com correção imediata', cfg: { origem: 'mix', propReal: 50, total: 10, dist: 'auto', modo: 'estudo_imediato', cronometro: false, titulo: 'Treino rápido' } },
+    { nome: 'Refazer o que errei', descricao: 'Questões erradas na última tentativa', cfg: { origem: 'todas', total: 10, dist: 'auto', situacao: ['erradas'], modo: 'estudo_imediato', titulo: 'Revisão dos erros' } },
+    { nome: 'Só inéditas', descricao: '20 inéditas, 10 de cada matéria', cfg: { origem: 'inedita', total: 20, dist: 'materia', porMateria: { LP: 10, MA: 10 }, modo: 'prova', titulo: 'Simulado de inéditas' } },
+  ],
+};
 
 export default function CursoCMT() {
-  const { carregarBanco, carregando, erroBanco, questoes } = useApp();
-  useEffect(() => { carregarBanco(); registrarAcesso(SLUG); }, [carregarBanco]);
-  return (
-    <BaseCurso base={BASE}>
-      <Layout>
-        {erroBanco ? <Vazio icone={<AlertTriangle />} titulo="Não foi possível carregar o banco de questões">{erroBanco}<div style={{ marginTop: 12 }}><button className="btn btn-primario" onClick={() => location.reload()}>Tentar de novo</button></div></Vazio>
-          : carregando || !questoes.length ? <Abertura texto="Carregando o banco de questões" />
-          : (
-            <Suspense fallback={<Carregando />}>
-              <Routes>
-                <Route index element={<Painel />} />
-                <Route path="questoes" element={<Questoes />} />
-                <Route path="favoritas" element={<Questoes favoritas />} />
-                <Route path="questoes/:id" element={<QuestaoPagina />} />
-                <Route path="simulados" element={<Simulados />} />
-                <Route path="simulados/novo" element={<NovoSimulado />} />
-                <Route path="simulados/:id" element={<Resolver />} />
-                <Route path="revisao" element={<Revisao />} />
-                <Route path="revisao/:id" element={<QuestaoPagina contexto="revisao" />} />
-                <Route path="desempenho" element={<Desempenho />} />
-                <Route path="biblioteca" element={<Biblioteca />} />
-                <Route path="configuracoes" element={<Configuracoes />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </Suspense>
-          )}
-      </Layout>
-    </BaseCurso>
-  );
+  return <AmbienteCurso config={CONFIG_CMT} />;
 }

@@ -83,7 +83,13 @@ export function montarPdf(questoes: Questao[], textos: Record<string, Texto>, o:
         const corpo: any[] = [];
         if (t.titulo) corpo.push({ text: t.titulo, bold: true, fontSize: 9.5, margin: [0, 0, 0, 3] });
         if (t.tipo === 'resumo') corpo.push({ text: 'Resumo (texto de terceiros não reproduzido):', italics: true, fontSize: 8.5, color: COR.suave });
-        corpo.push(...paragrafos(t.conteudo, { fontSize: 9.5, lineHeight: 1.15 }));
+        if (t.linhasNumeradas) {
+          // como na prova: uma linha por linha do original, com o número ao lado (os itens citam "linha N")
+          corpo.push({
+            table: { widths: [16, '*'], body: t.conteudo.split('\n').map((l, i) => [{ text: String(i + 1), fontSize: 7, color: COR.suave, alignment: 'right' }, { text: l, fontSize: 9.5 }]) },
+            layout: { hLineWidth: () => 0, vLineWidth: () => 0, paddingTop: () => 0.4, paddingBottom: () => 0.4, paddingLeft: () => 2, paddingRight: () => 3 },
+          });
+        } else corpo.push(...paragrafos(t.conteudo, { fontSize: 9.5, lineHeight: 1.15 }));
         for (const f of t.figuras) corpo.push(imagem(f.src, f.w, imagens, 420));
         const nota = [t.credito, t.arquivo ? `Prova original: ${t.arquivo}${t.pagina ? `, p. ${t.pagina}` : ''}` : null].filter(Boolean).join(' · ');
         if (nota) corpo.push({ text: nota, fontSize: 7.5, color: COR.suave, margin: [0, 2, 0, 0] });
@@ -158,7 +164,7 @@ export function montarPdf(questoes: Questao[], textos: Record<string, Texto>, o:
   return {
     pageSize: 'A4',
     pageMargins: [50, 46, 50, 50],
-    info: { title: o.titulo, author: 'Plataforma de estudos CMT', subject: 'Simulado' },
+    info: { title: o.titulo, author: 'Sentinela · plataforma de estudos', subject: 'Simulado' },
     defaultStyle: { font: 'Roboto', fontSize: 10.5, color: COR.tinta },
     footer: (pagina: number, total: number) => ({
       columns: [

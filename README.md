@@ -11,7 +11,7 @@ Sentinela é uma plataforma web de estudos organizada em **cursos**. Cada curso 
 
 Uma única conta dá acesso a todos os cursos, e o progresso de cada um fica separado.
 
-O catálogo reúne **24 cursos em 9 áreas**:
+O catálogo reúne **25 cursos em 9 áreas**:
 - Preparação escolar
 - Segurança pública
 - Concursos públicos
@@ -22,12 +22,12 @@ O catálogo reúne **24 cursos em 9 áreas**:
 - Cursos técnicos
 - ENEM e vestibulares
 
-Hoje **um curso está completo**: o do Colégio Militar Tiradentes (6º ano), descrito abaixo. Os demais já têm página, identidade visual e a estrutura do ambiente pronta, e serão integrados aos poucos, com o mesmo padrão de revisão de conteúdo.
+Hoje **dois cursos estão completos**: o do Colégio Militar Tiradentes (6º ano) e o da SEEDF (Professor de Educação Básica e Pedagogo), descritos abaixo. Os demais já têm página, identidade visual e a estrutura do ambiente pronta, e serão integrados aos poucos, com o mesmo padrão de revisão de conteúdo.
 
 | | |
 |---|---|
-| **24 cursos** | catálogo com busca, filtro por área e página própria para cada curso |
-| **1 curso completo** | Colégio Militar Tiradentes · 6º ano: 1.260 questões, 14 provas oficiais, 99 arquivos |
+| **25 cursos** | catálogo com busca, filtro por área e página própria para cada curso |
+| **2 cursos completos** | Colégio Militar Tiradentes · 6º ano: 1.260 questões, 14 provas oficiais, 99 arquivos<br>SEEDF · Professor e Pedagogo: 1.980 itens de certo ou errado, 6 provas oficiais, 21 arquivos |
 | **Custo zero** | GitHub Pages, Firebase Authentication e Cloud Firestore (plano gratuito) |
 
 ## O catálogo
@@ -36,6 +36,17 @@ Hoje **um curso está completo**: o do Colégio Militar Tiradentes (6º ano), de
 - **Identidade por curso.** Cada curso define só uma cor e um ícone. A plataforma gera a capa (gradiente, padrão gráfico da área e textura), os destaques e os selos.
 - **Ambiente de cada curso.** Fica em `/cursos/<curso>`. Os cursos em preparação mostram os módulos que terão (questões, simulados, materiais, caderno de erros e desempenho), sem conteúdo provisório.
 - **Navegação contínua.** Na transição entre o catálogo e o curso, a capa do card vira a capa da página do curso (View Transitions API). Uma seção de vistos recentemente ajuda a voltar ao que se estava estudando.
+
+## Curso disponível: SEEDF · Professor de Educação Básica e Pedagogo
+
+Preparação para os concursos da **Secretaria de Estado de Educação do Distrito Federal**, com foco em Professor de Educação Básica (Atividades) e Pedagogo-Orientador Educacional.
+
+- **660 itens oficiais** de 6 provas (Quadrix 2022 Professor e Orientador, 2021, 2018 e 2017; Cespe 2017), transcritos com os textos linha a linha, porque os itens citam "linha N". Gabaritos oficiais definitivos (versão A); 16 itens anulados ficam para consulta.
+- **1.320 itens inéditos:** dois por item oficial, um certo e um errado, no mesmo comando, nível e estilo, cada um com resolução comentada.
+- **Simulados no formato do edital:** 120 itens (40 básicos + 30 complementares + 50 específicos), com **nota líquida** (cada erro anula um acerto) e comparação com os mínimos do Edital n.º 31/2022.
+- **Página "O que cai":** estrutura da prova, critérios de correção, conteúdo programático, o que mudou entre os editais e na legislação (novo PNE 2026-2036, Lei n.º 14.945/2024) e os assuntos mais cobrados, calculados a partir do banco.
+- **Biblioteca:** provas, gabaritos oficiais e 5 editais (2016 a 2022).
+- Itens sobre PNE, PDE, Resolução n.º 1/2012-CEDF e reforma do ensino médio trazem nota de atualização.
 
 ## Curso disponível: Colégio Militar Tiradentes · 6º ano
 
@@ -107,7 +118,9 @@ web/src/
  │   ├─ cursos.ts            registro de cursos e categorias: única fonte da verdade do catálogo
  │   └─ navegacao.tsx        Link/NavLink/useNavigate com escopo de curso (base /cursos/<slug>)
  ├─ cursos/
- │   └─ cmt-6ano/            módulo do curso: rotas, moldura e páginas, carregado sob demanda
+ │   ├─ comum/               moldura e páginas de estudo compartilhadas (AmbienteCurso)
+ │   ├─ cmt-6ano/            configuração do curso do CMT
+ │   └─ seedf-pedagogia/     configuração do curso SEEDF e página "O que cai"
  ├─ components/              componentes reutilizáveis (questão, gráficos, folhas, toasts)
  └─ backend.ts               Firebase Authentication + Cloud Firestore (cache offline)
 web/public/                  conteúdo estático dos cursos (questões em JSON, figuras, PDFs)

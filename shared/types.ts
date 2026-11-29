@@ -49,6 +49,8 @@ export interface Texto {
   pagina: number | null;
   figuras: Figura[];
   imagemOmitida: boolean;
+  /** Texto reproduzido linha a linha, como na prova: os itens citam "linha N". */
+  linhasNumeradas?: boolean;
 }
 
 /** Resposta do estudante: letra (múltipla escolha) ou lista C/E/null (certo/errado). */
@@ -62,7 +64,13 @@ export interface Correcao {
   itens?: (boolean | null)[];
 }
 
-export const DISCIPLINAS: Record<Disciplina, string> = { LP: 'Português', MA: 'Matemática' };
+/** Nomes das disciplinas de todos os cursos (os códigos são únicos na plataforma). */
+export const DISCIPLINAS: Record<Disciplina, string> = {
+  LP: 'Português', MA: 'Matemática',
+  // SEEDF · Professor e Pedagogo
+  TEC: 'Tecnologia e informática', ADM: 'Direito Administrativo', DF: 'Conhecimentos do DF', LEG: 'Legislação educacional',
+  PED: 'Temas pedagógicos', ATV: 'Anos iniciais e inclusão', OE: 'Orientação educacional',
+};
 export const nomeDisciplina = (d: Disciplina) => DISCIPLINAS[d] ?? d;
 export const DIFICULDADES: Dificuldade[] = ['Fácil', 'Médio', 'Difícil'];
 

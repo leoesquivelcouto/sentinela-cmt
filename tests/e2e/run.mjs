@@ -14,6 +14,7 @@ const PORTA = 4173;
 const REMOTO = process.env.E2E_URL?.replace(/\/$/, '');
 const BASE = REMOTO ?? `http://localhost:${PORTA}/sentinela-cmt`;
 const CMT = BASE + '/cursos/cmt-6ano';
+const SEEDF = BASE + '/cursos/seedf-pedagogia';
 const { firebaseConfig } = await import('../../web/src/firebase-config.ts');
 const carimbo = Date.now().toString(36);
 const EMAIL_A = `e2e.a.${carimbo}@example.com`, EMAIL_B = `e2e.b.${carimbo}@example.com`, SENHA = 'senha-e2e-local';
@@ -80,7 +81,7 @@ try {
     // cada curso tem página própria; os sem conteúdo mostram o ambiente vazio
     for (const href of cursos) {
       await p.goto(new URL(BASE).origin + href);
-      if (href.endsWith('/cmt-6ano')) continue;
+      if (href.endsWith('/cmt-6ano') || href.endsWith('/seedf-pedagogia')) continue;
       await p.getByText('Este curso ainda não tem conteúdo publicado').waitFor();
       esperar(await p.locator('.modulo-vazio').count() === 5, `módulos ausentes em ${href}`);
     }
@@ -139,7 +140,7 @@ try {
     await p.goto(CMT + '/simulados/novo');
     await p.getByRole('button', { name: 'Só reais' }).click();
     await p.getByRole('button', { name: '2013', exact: true }).click();
-    await p.getByLabel('Questões de LP').fill('25');
+    await p.getByLabel('Questões de Português').fill('25');
     await p.getByText(/Não há questões suficientes|apenas \d+ questões/).first().waitFor();
     esperar(await p.getByRole('button', { name: /Começar simulado/ }).isDisabled(), 'botão deveria estar desabilitado');
   });
@@ -250,10 +251,75 @@ try {
     await p.getByText(/alternativas/i).first().waitFor();
   });
 
+  // ---------------------------------------------------------------- curso SEEDF
+  await passo('SEEDF: curso abre com banco próprio, progresso separado e página "O que cai"', async () => {
+    await p.goto(SEEDF + '/');
+    await p.locator('.heroi').waitFor({ timeout: 30000 });
+    const b = await api(p, 'GET', '/api/banco');
+    esperar(b.questoes.length === 1980 && b.questoes.every(q => q.id.startsWith('SE')), `banco SEEDF com ${b.questoes.length} questões`);
+    const pr = await api(p, 'GET', '/api/progresso');
+    esperar(Object.keys(pr.ultimo).every(id => id.startsWith('SE')), 'progresso do CMT apareceu no curso SEEDF');
+    await p.getByRole('link', { name: 'O que cai' }).first().click();
+    await p.getByRole('heading', { name: /O que cai na prova da SEEDF/ }).waitFor();
+    await p.getByText(/Assuntos que mais caíram/).waitFor();
+    await p.screenshot({ path: path.join(capturas, '07-seedf-edital.png') });
+  });
+
+  await passo('SEEDF: texto com linhas numeradas e resposta certo/errado registrada só neste curso', async () => {
+    await p.goto(SEEDF + '/questoes/SE22A-008');
+    await p.locator('.linhas-numeradas li').nth(17).waitFor();
+    await p.locator('.item-ce .ce-btn').first().click();
+    await p.getByRole('button', { name: /Responder/ }).first().click();
+    await p.locator('.feedback').first().waitFor();
+    await p.screenshot({ path: path.join(capturas, '08-seedf-questao.png') });
+    const pr = await api(p, 'GET', '/api/progresso');
+    esperar('SE22A-008' in pr.ultimo, 'resposta não registrada no curso SEEDF');
+    await p.goto(CMT + '/');
+    await p.locator('.heroi').waitFor({ timeout: 30000 });
+    const prCmt = await api(p, 'GET', '/api/progresso');
+    esperar(!('SE22A-008' in prCmt.ultimo) && 'PS2022-MA-18' in prCmt.ultimo, 'progresso dos cursos misturado');
+  });
+
+  await passo('SEEDF: simulado no formato oficial (40 + 30 + 50) com nota líquida', async () => {
+    await p.goto(SEEDF + '/simulados/novo');
+    await p.getByRole('button', { name: /Prova no formato oficial/ }).click();
+    await p.getByText('Composição possível.').waitFor();
+    await p.getByRole('button', { name: /Começar simulado/ }).click();
+    await p.waitForURL(/\/simulados\/(?!novo)[\w-]+$/);
+    const id = p.url().split('/').pop();
+    await p.getByText('0 de 120 respondidas').waitFor();
+    const s = await api(p, 'GET', `/api/simulados/${id}`);
+    const b = await api(p, 'GET', '/api/banco');
+    const area = new Map(b.questoes.map(q => [q.id, q.subassunto]));
+    const n = a => s.questoes.filter(q => area.get(q) === a).length;
+    esperar(s.questoes.length === 120 && n('Conhecimentos básicos') === 40 && n('Conhecimentos complementares') === 30 && n('Conhecimentos específicos') === 50, 'composição por área incorreta');
+    esperar(s.questoes.every(q => !/-N\d$/.test(q)), 'inédita num simulado só de reais');
+    await p.locator('.item-ce .ce-btn').first().click();
+    await p.getByRole('button', { name: /Próxima/ }).click();
+    await p.locator('.item-ce .ce-btn').nth(1).click();
+    await p.getByText(/2 de 120 respondidas/).waitFor();
+    await p.getByRole('button', { name: /Finalizar simulado/ }).click();
+    await p.getByText(/itens em branco valem zero/).waitFor();
+    await p.getByRole('button', { name: /Finalizar e ver resultado/ }).click();
+    await p.getByRole('heading', { name: 'Nota líquida' }).waitFor();
+    await p.getByText(/Mínimos do Edital/).waitFor();
+    await p.screenshot({ path: path.join(capturas, '09-seedf-resultado.png'), fullPage: true });
+  });
+
+  await passo('SEEDF: biblioteca com provas, gabaritos e editais', async () => {
+    await p.goto(SEEDF + '/biblioteca');
+    await p.getByText('Provas anteriores').waitFor();
+    const m = await api(p, 'GET', '/api/biblioteca');
+    esperar(m.arquivos.length === 21, `${m.arquivos.length} arquivos`);
+    let falhas = 0;
+    for (const a of m.arquivos) { const rr = await p.request.head(new URL(BASE).origin + a.url); if (rr.status() !== 200) falhas++; }
+    esperar(falhas === 0, `${falhas} arquivos da biblioteca SEEDF não abrem`);
+  });
+
   await passo('tema escuro e celular sem rolagem horizontal', async () => {
     const m = await ctx.newPage();
     await m.setViewportSize({ width: 390, height: 844 });
-    for (const rota of ['/', '/cursos/enem', '/conta', '/cursos/cmt-6ano', '/cursos/cmt-6ano/questoes', '/cursos/cmt-6ano/simulados/novo', '/cursos/cmt-6ano/biblioteca', '/cursos/cmt-6ano/desempenho', `/cursos/cmt-6ano/simulados/${simId}`]) {
+    for (const rota of ['/', '/cursos/enem', '/conta', '/cursos/cmt-6ano', '/cursos/cmt-6ano/questoes', '/cursos/cmt-6ano/simulados/novo', '/cursos/cmt-6ano/biblioteca', '/cursos/cmt-6ano/desempenho', `/cursos/cmt-6ano/simulados/${simId}`, '/cursos/seedf-pedagogia', '/cursos/seedf-pedagogia/edital', '/cursos/seedf-pedagogia/questoes/SE22A-008', '/cursos/seedf-pedagogia/biblioteca']) {
       await m.goto(BASE + rota);
       await m.waitForTimeout(700);
       const larg = await m.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -294,6 +360,11 @@ try {
     esperar(proprio.status === 200, `leitura dos próprios dados retornou ${proprio.status}`);
     const forjada = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/usuarios/${b.localId}/respostas`, { method: 'POST', headers: { Authorization: `Bearer ${b.idToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { q: { stringValue: 'X' }, c: { integerValue: '7' } } }) });
     esperar(forjada.status === 403, `gravação fora do formato retornou ${forjada.status}`);
+    const cursoAlheio = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/usuarios/${a.localId}/cursos/seedf-pedagogia/respostas`, { headers: { Authorization: `Bearer ${b.idToken}` } });
+    esperar(cursoAlheio.status === 403, `leitura do progresso SEEDF de outra conta retornou ${cursoAlheio.status}`);
+    const cursoProprio = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/usuarios/${a.localId}/cursos/seedf-pedagogia/respostas`, { headers: { Authorization: `Bearer ${a.idToken}` } });
+    const docs = (await cursoProprio.json()).documents ?? [];
+    esperar(cursoProprio.status === 200 && docs.length > 0, `progresso SEEDF próprio: ${cursoProprio.status}, ${docs.length} respostas`);
     await p2.goto(BASE + '/conta');
     await p2.getByRole('button', { name: /Excluir minha conta/ }).click();
     await p2.getByLabel('Senha para confirmar').fill(SENHA);

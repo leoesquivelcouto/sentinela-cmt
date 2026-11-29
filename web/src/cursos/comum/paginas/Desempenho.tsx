@@ -8,11 +8,14 @@ import { BarrasH, Evolucao } from '../../../components/charts.tsx';
 import { Carregando, Metrica, SeloOrigem, Vazio, dataCurta, duracao, pct } from '../../../components/ui.tsx';
 import { codificarFiltro } from '../../../util.ts';
 
+import { nomeDisc, useCurso } from '../../../plataforma/configCurso.tsx';
+
 export default function Desempenho() {
   const { porId } = useApp();
+  const cfg = useCurso();
   const [e, setE] = useState<any>(null);
   const [erro, setErro] = useState('');
-  const [assuntoDisc, setAssuntoDisc] = useState<'LP' | 'MA'>('MA');
+  const [assuntoDisc, setAssuntoDisc] = useState<string>(cfg.disciplinas[cfg.disciplinas.length > 2 ? 0 : cfg.disciplinas.length - 1].id);
   useEffect(() => { get('/api/estatisticas').then(setE).catch(x => setErro(x.message)); }, []);
   if (erro) return <Vazio icone={<BarChart3 />} titulo="Não foi possível carregar as estatísticas">{erro}</Vazio>;
   if (!e) return <Carregando />;
@@ -47,7 +50,7 @@ export default function Desempenho() {
       </div>
       <div className="grade g-2" style={{ marginTop: 16 }}>
         <section className="cartao pad">
-          <div className="cartao-titulo"><h3>Por assunto</h3><div className="chips">{(['LP', 'MA'] as const).map(d => <button key={d} className="chip" aria-pressed={assuntoDisc === d} onClick={() => setAssuntoDisc(d)}>{d === 'LP' ? 'Português' : 'Matemática'}</button>)}</div></div>
+          <div className="cartao-titulo"><h3>Por assunto</h3><div className="chips">{cfg.disciplinas.map(({ id: d, nome }) => <button key={d} className="chip" aria-pressed={assuntoDisc === d} onClick={() => setAssuntoDisc(d)}>{nome}</button>)}</div></div>
           <BarrasH dados={assuntos.map((a: any) => ({ rotulo: a.rotulo, pct: a.pct, n: a.tentativas }))} vazio="Sem respostas nesta matéria." />
         </section>
         <section className="cartao pad">
@@ -62,7 +65,7 @@ export default function Desempenho() {
           {e.dificuldades.length === 0 ? <p className="pequeno suave">Ainda não há dados suficientes.</p> : (
             <div className="lista">{e.dificuldades.map((a: any) => { const [disc, ass] = a.chave.split('|'); return (
               <Link key={a.chave} className="lista-item" to={`/questoes?f=${codificarFiltro({ disciplinas: [disc as any], assuntos: [ass] })}`}>
-                <span style={{ flex: 1 }}>{ass}<div className="mini suave">{disc === 'LP' ? 'Português' : 'Matemática'} · {a.tentativas} respostas</div></span>
+                <span style={{ flex: 1 }}>{ass}<div className="mini suave">{nomeDisc(cfg, disc)} · {a.tentativas} respostas</div></span>
                 <span className="numero" style={{ color: a.pct < .5 ? 'var(--erro)' : 'var(--aviso)' }}>{pct(a.pct)}</span>
               </Link>); })}</div>
           )}

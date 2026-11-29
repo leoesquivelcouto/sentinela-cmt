@@ -8,7 +8,7 @@
 // carregado sob demanda e monta o ambiente completo do curso.
 import type { ComponentType } from 'react';
 import {
-  Atom, BadgeCheck, Banknote, BookOpenCheck, Briefcase, Building2, Code, Flame, Gavel, GraduationCap, HardHat, HeartPulse,
+  Apple, Atom, BadgeCheck, Banknote, BookOpenCheck, Briefcase, Building2, Code, Flame, Gavel, GraduationCap, HardHat, HeartPulse,
   Landmark, Laptop, Library, type LucideIcon, Medal, Monitor, PenLine, Scale, School, Shield, ShieldCheck, Siren, Users,
 } from 'lucide-react';
 
@@ -77,6 +77,13 @@ export const CURSOS: Curso[] = [
   { slug: 'direito-constitucional', titulo: 'Direito Constitucional', subtitulo: 'Para concursos e OAB', categoria: 'direito', icone: Scale, matiz: 5, descricao: 'Estudo da Constituição Federal voltado a concursos e ao Exame de Ordem.', termos: ['constituição', 'cf'] },
   { slug: 'direito-administrativo', titulo: 'Direito Administrativo', subtitulo: 'Para concursos e OAB', categoria: 'direito', icone: Library, matiz: 330, descricao: 'Estudo do Direito Administrativo voltado a concursos e ao Exame de Ordem.', termos: ['administração pública'] },
 
+  {
+    slug: 'seedf-pedagogia', titulo: 'SEEDF · Professor e Pedagogo', subtitulo: 'Secretaria de Educação do DF · Quadrix', categoria: 'educacao', icone: Apple, matiz: 165,
+    descricao: 'Provas da SEEDF de 2017 a 2022 com gabarito oficial, duas questões inéditas por item, simulados no formato do edital com nota líquida e o mapa do que cai.',
+    termos: ['seedf', 'se-df', 'secretaria de educação', 'professor', 'pedagogo', 'pedagogia', 'orientador educacional', 'atividades', 'anos iniciais', 'quadrix', 'cespe', 'cebraspe', 'magistério', 'df', 'brasília', 'certo ou errado'],
+    numeros: [{ valor: '1.980', rotulo: 'questões' }, { valor: '6', rotulo: 'provas oficiais' }, { valor: '21', rotulo: 'arquivos' }],
+    modulo: () => import('../cursos/seedf-pedagogia/CursoSEEDF.tsx'),
+  },
   { slug: 'professor-educacao-basica', titulo: 'Concursos para professor', subtitulo: 'Educação Básica', categoria: 'educacao', icone: PenLine, matiz: 45, descricao: 'Preparação para concursos do magistério da Educação Básica.', termos: ['magistério', 'docente'] },
   { slug: 'pedagogia', titulo: 'Pedagogia · Fundamentos da Educação', subtitulo: 'Formação pedagógica', categoria: 'educacao', icone: GraduationCap, matiz: 60, descricao: 'Fundamentos, legislação e práticas da educação.', termos: ['educação', 'didática'] },
 

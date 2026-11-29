@@ -11,31 +11,25 @@ import { opcoesDe } from '../../../components/Filtros.tsx';
 import { PdfDialog } from '../../../components/PdfDialog.tsx';
 import { Modal, useClasseCorpo, useMovel } from '../../../components/ui.tsx';
 import { decodificarFiltro } from '../../../util.ts';
+import { useCurso } from '../../../plataforma/configCurso.tsx';
 
-type Dist = 'auto' | 'materia' | 'assunto';
+type Dist = 'auto' | 'materia' | 'assunto' | 'area';
 const MODOS = [
   { v: 'prova', t: 'Modo prova', d: 'Sem respostas durante a resolução. Gabarito só depois de enviar.' },
   { v: 'estudo_imediato', t: 'Correção imediata', d: 'Mostra a resposta e a explicação assim que você responde.' },
   { v: 'estudo_selecao', t: 'Resposta ao pedir', d: 'Você escolhe a alternativa e clica em “Ver resposta”.' },
   { v: 'estudo_junto', t: 'Gabarito visível', d: 'Resposta e explicação aparecem junto com a questão.' },
 ] as const;
-const PRESETS: { nome: string; d: string; cfg: () => Partial<Estado> }[] = [
-  { nome: 'Prova no formato oficial', d: '30 reais · 15 Português + 15 Matemática · 3 h', cfg: () => ({ origem: 'real', total: 30, dist: 'materia', porMateria: { LP: 15, MA: 15 }, modo: 'prova', cronometro: true, limite: 180, titulo: 'Prova no formato oficial' }) },
-  { nome: 'Treino rápido', d: '10 questões misturadas com correção imediata', cfg: () => ({ origem: 'mix', propReal: 50, total: 10, dist: 'auto', modo: 'estudo_imediato', cronometro: false, titulo: 'Treino rápido' }) },
-  { nome: 'Refazer o que errei', d: 'Questões erradas na última tentativa', cfg: () => ({ origem: 'todas', total: 10, dist: 'auto', situacao: ['erradas'], modo: 'estudo_imediato', titulo: 'Revisão dos erros' }) },
-  { nome: 'Só inéditas', d: '20 inéditas, 10 de cada matéria', cfg: () => ({ origem: 'inedita', total: 20, dist: 'materia', porMateria: { LP: 10, MA: 10 }, modo: 'prova', titulo: 'Simulado de inéditas' }) },
-];
-
 interface Estado {
   titulo: string; origem: 'todas' | 'real' | 'inedita' | 'mix'; propReal: number; total: number; dist: Dist;
-  disciplinas: Disciplina[]; porMateria: Record<string, number>; porAssunto: Record<string, number>;
+  disciplinas: Disciplina[]; porMateria: Record<string, number>; porAssunto: Record<string, number>; porArea: Record<string, number>;
   anos: number[]; dificuldades: string[]; distDificuldade: boolean; porDificuldade: Record<string, number>;
   situacao: Situacao[]; incluirDependentes: boolean;
   modo: string; cronometro: boolean; limite: number | null; permitirPausa: boolean; ordem: 'agrupada' | 'aleatoria' | 'prova';
 }
 
-const inicial: Estado = {
-  titulo: 'Meu simulado', origem: 'todas', propReal: 50, total: 20, dist: 'materia', disciplinas: ['LP', 'MA'], porMateria: { LP: 10, MA: 10 }, porAssunto: {},
+const inicialBase: Omit<Estado, 'disciplinas' | 'porMateria'> = {
+  titulo: 'Meu simulado', origem: 'todas', propReal: 50, total: 20, dist: 'materia', porAssunto: {}, porArea: {},
   anos: [], dificuldades: [], distDificuldade: false, porDificuldade: { 'Fácil': 6, 'Médio': 8, 'Difícil': 6 }, situacao: [], incluirDependentes: true,
   modo: 'prova', cronometro: true, limite: null, permitirPausa: true, ordem: 'agrupada',
 };
@@ -47,6 +41,11 @@ function Num({ v, set, max = 120, rotulo }: { v: number; set: (n: number) => voi
 
 export default function NovoSimulado() {
   const { questoes, textos, porId, toast } = useApp();
+  const cfgCurso = useCurso();
+  const todas = useMemo(() => cfgCurso.disciplinas.map(d => d.id), [cfgCurso]);
+  const nomeD = (id: string) => cfgCurso.disciplinas.find(d => d.id === id)?.nome ?? id;
+  const inicial: Estado = useMemo(() => ({ ...inicialBase, disciplinas: todas, porMateria: { ...cfgCurso.porMateriaInicial }, total: Object.values(cfgCurso.porMateriaInicial).reduce((a, b) => a + b, 0) }), [cfgCurso, todas]);
+  const PRESETS = cfgCurso.modelos.map(m => ({ nome: m.nome, d: m.descricao, cfg: () => m.cfg as Partial<Estado> }));
   const movel = useMovel();
   const nav = useNavigate();
   const [sp] = useSearchParams();
@@ -63,7 +62,7 @@ export default function NovoSimulado() {
   useEffect(() => {
     if (sp.get('manual')) { try { const ids = JSON.parse(sessionStorage.getItem('selecao-manual') ?? '[]'); if (ids.length) { setManual(ids); set({ titulo: 'Simulado com questões selecionadas', total: ids.length }); } } catch { /* */ } }
     const f = sp.get('f');
-    if (f) { const fil = decodificarFiltro(f); set({ origem: (fil.origem as any) ?? 'todas', anos: fil.anos ?? [], situacao: fil.situacao ?? [], dist: 'auto', disciplinas: fil.disciplinas ?? ['LP', 'MA'] }); }
+    if (f) { const fil = decodificarFiltro(f); set({ origem: (fil.origem as any) ?? 'todas', anos: fil.anos ?? [], situacao: fil.situacao ?? [], dist: 'auto', disciplinas: fil.disciplinas ?? todas }); }
     const m = sp.get('modelo');
     if (m) { try { const d = JSON.parse(sessionStorage.getItem('modelo-simulado') ?? 'null'); if (d) setS(x => ({ ...x, ...d })); } catch { /* */ } }
   }, []);
@@ -79,10 +78,11 @@ export default function NovoSimulado() {
     const cotas: ConfigSimulado['cotas'] = {};
     if (s.dist === 'materia') cotas.disciplina = Object.fromEntries(Object.entries(s.porMateria).filter(([, n]) => n > 0));
     if (s.dist === 'assunto') { cotas.assunto = Object.fromEntries(Object.entries(s.porAssunto).filter(([, n]) => n > 0)); filtros.assuntos = Object.keys(cotas.assunto); }
+    if (s.dist === 'area') { cotas.area = Object.fromEntries(Object.entries(s.porArea).filter(([, n]) => n > 0)); filtros.disciplinas = undefined; }
     if (s.origem === 'mix') cotas.origem = distribuir(totalCalc(s), { real: s.propReal, inedita: 100 - s.propReal });
     if (s.distDificuldade) cotas.dificuldade = Object.fromEntries(Object.entries(s.porDificuldade).filter(([, n]) => n > 0));
-    return { filtros, total: totalCalc(s), cotas, ordem: s.ordem };
-  }, [s, manual]);
+    return { filtros, total: totalCalc(s), cotas, ordem: s.ordem, prioridade: cfgCurso.prioridade };
+  }, [s, manual, cfgCurso]);
 
   // pré-visualização no servidor (mesmo algoritmo que cria o simulado)
   const tReq = useRef(0);
@@ -113,6 +113,7 @@ export default function NovoSimulado() {
   };
 
   const somaMat = Object.values(s.porMateria).reduce((a, b) => a + b, 0);
+  const somaArea = Object.values(s.porArea).reduce((a, b) => a + b, 0);
   const somaAss = Object.values(s.porAssunto).reduce((a, b) => a + b, 0);
   const somaDif = Object.values(s.porDificuldade).reduce((a, b) => a + b, 0);
   const total = totalCalc(s);
@@ -149,24 +150,31 @@ export default function NovoSimulado() {
               </section>
               <section className="cartao pad">
                 <h3 style={{ marginBottom: 12 }}>2. Quantidade e composição</h3>
-                <div className="chips" style={{ marginBottom: 14 }}>{([['materia', 'Por matéria'], ['assunto', 'Por assunto'], ['auto', 'Só o total']] as const).map(([v, r]) => <button key={v} className="chip" aria-pressed={s.dist === v} onClick={() => set({ dist: v })}>{r}</button>)}</div>
+                <div className="chips" style={{ marginBottom: 14 }}>{([...(cfgCurso.areas ? [['area', 'Por área do edital']] : []), ['materia', 'Por matéria'], ['assunto', 'Por assunto'], ['auto', 'Só o total']] as [Dist, string][]).map(([v, r]) => <button key={v} className="chip" aria-pressed={s.dist === v} onClick={() => set({ dist: v, ...(v === 'area' && !Object.keys(s.porArea).length && cfgCurso.areas ? { porArea: Object.fromEntries(cfgCurso.areas.map(a => [a.id, Math.round(a.itens / 4)])) } : {}) })}>{r}</button>)}</div>
+                {s.dist === 'area' && cfgCurso.areas && (
+                  <div className="coluna">
+                    {cfgCurso.areas.map(a => <div key={a.id} className="linha"><Num v={s.porArea[a.id] ?? 0} set={n => set({ porArea: { ...s.porArea, [a.id]: n } })} rotulo={`Itens de ${a.nome}`} /><span>{a.nome}<span className="mini suave"> · {a.itens} na prova</span></span></div>)}
+                    <span className="pequeno">Total: <strong>{somaArea}</strong></span>
+                    <span className="ajuda">Cada área reúne todas as matérias que a banca agrupa nela (ex.: Português, informática, Direito Administrativo e DF em conhecimentos básicos).</span>
+                  </div>
+                )}
                 {s.dist === 'auto' && (
                   <div className="linha"><Num v={s.total} set={n => set({ total: n })} rotulo="Total de questões" /><span className="pequeno">questões de</span>
-                    {(['LP', 'MA'] as const).map(d => <button key={d} className="chip" aria-pressed={s.disciplinas.includes(d)} onClick={() => set({ disciplinas: s.disciplinas.includes(d) ? s.disciplinas.filter(x => x !== d) : [...s.disciplinas, d] })}>{d === 'LP' ? 'Português' : 'Matemática'}</button>)}</div>
+                    {todas.map(d => <button key={d} className="chip" aria-pressed={s.disciplinas.includes(d)} onClick={() => set({ disciplinas: s.disciplinas.includes(d) ? s.disciplinas.filter(x => x !== d) : [...s.disciplinas, d] })}>{nomeD(d)}</button>)}</div>
                 )}
                 {s.dist === 'materia' && (
                   <div className="coluna">
-                    {(['LP', 'MA'] as const).map(d => <div key={d} className="linha"><Num v={s.porMateria[d] ?? 0} set={n => set({ porMateria: { ...s.porMateria, [d]: n } })} rotulo={`Questões de ${d}`} /><span>{d === 'LP' ? 'Português' : 'Matemática'}</span></div>)}
+                    {todas.map(d => <div key={d} className="linha"><Num v={s.porMateria[d] ?? 0} set={n => set({ porMateria: { ...s.porMateria, [d]: n } })} rotulo={`Questões de ${nomeD(d)}`} /><span>{nomeD(d)}</span></div>)}
                     <span className="pequeno">Total: <strong>{somaMat}</strong></span>
                   </div>
                 )}
                 {s.dist === 'assunto' && (
                   <div className="coluna" style={{ gap: 14 }}>
-                    {(['LP', 'MA'] as const).map(d => (
+                    {todas.map(d => (
                       <div key={d}>
-                        <div className="mini suave" style={{ marginBottom: 6, fontWeight: 700 }}>{d === 'LP' ? 'PORTUGUÊS' : 'MATEMÁTICA'}</div>
+                        <div className="mini suave" style={{ marginBottom: 6, fontWeight: 700 }}>{nomeD(d).toUpperCase()}</div>
                         <div className="grade g-2" style={{ gap: 8 }}>
-                          {op.assuntos[d].map(a => (
+                          {(op.assuntos[d] ?? []).map(a => (
                             <div key={a} className="linha" style={{ gap: 8, flexWrap: 'nowrap' }}>
                               <Num v={s.porAssunto[a] ?? 0} set={n => set({ porAssunto: { ...s.porAssunto, [a]: n } })} max={dispAssunto(a)} rotulo={`Questões de ${a}`} />
                               <span className="pequeno" style={{ lineHeight: 1.25 }}>{a}<div className="mini suave">{dispAssunto(a)} disponíveis</div></span>
@@ -214,7 +222,7 @@ export default function NovoSimulado() {
               <label className="linha pequeno" style={{ gap: 8 }}><input type="checkbox" checked={s.permitirPausa} onChange={e => set({ permitirPausa: e.target.checked })} />Permitir pausar</label>
             </div>
             <div className="campo" style={{ marginTop: 14 }}><span className="rotulo">Ordem</span>
-              <div className="chips">{([['agrupada', 'Português, depois Matemática'], ['aleatoria', 'Aleatória'], ['prova', 'Por prova e número']] as const).map(([v, r]) => <button key={v} className="chip" aria-pressed={s.ordem === v} onClick={() => set({ ordem: v })}>{r}</button>)}</div></div>
+              <div className="chips">{([['agrupada', cfgCurso.rotuloOrdemAgrupada], ['aleatoria', 'Aleatória'], ['prova', 'Por prova e número']] as const).map(([v, r]) => <button key={v} className="chip" aria-pressed={s.ordem === v} onClick={() => set({ ordem: v })}>{r}</button>)}</div></div>
           </section>
         </div>
 
@@ -253,6 +261,7 @@ export default function NovoSimulado() {
 function totalCalc(s: Estado) {
   if (s.dist === 'materia') return Object.values(s.porMateria).reduce((a, b) => a + b, 0);
   if (s.dist === 'assunto') return Object.values(s.porAssunto).reduce((a, b) => a + b, 0);
+  if (s.dist === 'area') return Object.values(s.porArea).reduce((a, b) => a + b, 0);
   return s.total;
 }
 

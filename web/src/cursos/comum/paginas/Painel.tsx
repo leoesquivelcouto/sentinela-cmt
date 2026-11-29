@@ -7,9 +7,11 @@ import { Anel, BarrasH, Calendario } from '../../../components/charts.tsx';
 import { Barra, Carregando, Contador, Metrica, Vazio, dataHora, pct, plural } from '../../../components/ui.tsx';
 import { codificarFiltro, hojeLocal, NOME_MODO } from '../../../util.ts';
 import { isSimulavel } from '../../../../../shared/types.ts';
+import { useCurso } from '../../../plataforma/configCurso.tsx';
 
 export default function Painel() {
   const { usuario, questoes, progresso } = useApp();
+  const cfg = useCurso();
   const nav = useNavigate();
   const [est, setEst] = useState<any>(null);
   const [ativ, setAtiv] = useState<any>(null);
@@ -26,11 +28,11 @@ export default function Painel() {
     return m;
   }, [est]);
   const simulaveis = useMemo(() => questoes.filter(isSimulavel), [questoes]);
-  const progressoDisc = useMemo(() => (['LP', 'MA'] as const).map(d => {
+  const progressoDisc = useMemo(() => cfg.disciplinas.map(({ id: d, nome }, i) => {
     const total = simulaveis.filter(q => q.disciplina === d).length;
     const feitas = simulaveis.filter(q => q.disciplina === d && progresso.ultimo[q.id] !== undefined).length;
-    return { d, total, feitas };
-  }), [simulaveis, progresso]);
+    return { d, nome, total, feitas, latao: i % 2 === 0 };
+  }).filter(p => p.total > 0), [simulaveis, progresso, cfg]);
 
   if (erro) return <Vazio icone={<Lightbulb />} titulo="Não foi possível carregar o painel">{erro}</Vazio>;
   if (!est || !pref || !sims) return <Carregando />;
@@ -102,13 +104,13 @@ export default function Painel() {
         </section>
         <section className="cartao pad">
           <div className="cartao-titulo"><h3>Progresso por matéria</h3><Link to="/desempenho" className="mini">Ver tudo</Link></div>
-          <div className="coluna" style={{ gap: 18 }}>
+          <div className="coluna" style={{ gap: progressoDisc.length > 3 ? 12 : 18 }}>
             {progressoDisc.map(p => {
               const ag = est.porDisciplina.find((x: any) => x.chave === p.d);
               return (
                 <div key={p.d}>
-                  <div className="linha entre pequeno" style={{ marginBottom: 8 }}><strong>{p.d === 'LP' ? 'Português' : 'Matemática'}</strong><span className="suave mini">{p.feitas} de {p.total} · {ag ? pct(ag.pct) : '—'} de acerto</span></div>
-                  <Barra pct={p.feitas / p.total} tipo={p.d === 'LP' ? 'latao' : undefined} />
+                  <div className="linha entre pequeno" style={{ marginBottom: 8 }}><strong>{p.nome}</strong><span className="suave mini">{p.feitas} de {p.total} · {ag ? pct(ag.pct) : '—'} de acerto</span></div>
+                  <Barra pct={p.feitas / p.total} tipo={p.latao ? 'latao' : undefined} />
                 </div>
               );
             })}
@@ -146,7 +148,8 @@ export default function Painel() {
       <div className="secao-titulo"><h2>Atalhos</h2></div>
       <section className="trilho">
         {[
-          { to: '/biblioteca', t: 'Provas e gabaritos', d: '14 provas oficiais para ver e baixar', i: FolderOpen },
+          ...(cfg.extras ?? []).map(e => ({ to: e.to, t: e.rotulo, d: 'Estrutura da prova, conteúdo e o que mudou', i: e.icone })),
+          { to: '/biblioteca', t: 'Provas e gabaritos', d: cfg.resumoBiblioteca, i: FolderOpen },
           { to: '/simulados/novo', t: 'Simulado sob medida', d: 'Matérias, assuntos e quantidades', i: ClipboardList },
           { to: '/questoes', t: 'Banco de questões', d: 'Filtre, pesquise e responda', i: BookOpen },
           { to: '/revisao', t: 'Caderno de erros', d: 'Revisão espaçada do que você errou', i: Repeat },

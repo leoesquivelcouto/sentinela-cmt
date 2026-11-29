@@ -10,8 +10,48 @@ import { Carregando, Modal, SeloOrigem, Vazio, duracao, pct, relogio, useClasseC
 import { PdfDialog } from '../../../components/PdfDialog.tsx';
 import { corrigir, respostaCompleta } from '../../../../../shared/grading.ts';
 import type { Resposta } from '../../../../../shared/types.ts';
-import { DISCIPLINAS } from '../../../../../shared/types.ts';
 import { NOME_MODO } from '../../../util.ts';
+import { useCurso, type Area } from '../../../plataforma/configCurso.tsx';
+import type { Correcao, Questao } from '../../../../../shared/types.ts';
+
+/** Nota no estilo Cebraspe/Quadrix: certo soma, errado desconta, em branco vale zero (por item). */
+function notaLiquida(qs: Questao[], corr: Record<string, Correcao>) {
+  let certos = 0, errados = 0;
+  for (const q of qs) for (const r of corr[q.id].itens ?? []) { if (r === true) certos++; else if (r === false) errados++; }
+  const itens = qs.reduce((s, q) => s + q.itens.length, 0);
+  return { certos, errados, brancos: itens - certos - errados, itens, nota: certos - errados };
+}
+
+function NotaLiquida({ qs, corr, areas }: { qs: Questao[]; corr: Record<string, Correcao>; areas?: Area[] }) {
+  const g = notaLiquida(qs, corr);
+  const porArea = (areas ?? []).map(a => ({ a, ...notaLiquida(qs.filter(q => q.subassunto === a.id), corr) })).filter(x => x.itens > 0);
+  // a proporção do mínimo só é aplicada quando o simulado reproduz a área inteira da prova
+  const completo = porArea.length === (areas?.length ?? 0) && porArea.every(x => x.itens === x.a.itens);
+  const minimoTotal = completo ? 34 : null;
+  return (
+    <section className="cartao pad" style={{ marginTop: 16 }}>
+      <div className="cartao-titulo"><h3>Nota líquida</h3><span className="mini suave">cada item errado anula um certo; em branco vale zero</span></div>
+      <div className="linha" style={{ gap: 28, alignItems: 'baseline' }}>
+        <div><div className="numero" style={{ fontSize: 34, color: g.nota < 0 ? 'var(--erro)' : undefined }}>{g.nota.toLocaleString('pt-BR')}</div><div className="mini suave">de {g.itens} pontos possíveis</div></div>
+        <div className="pequeno">{g.certos} certos · {g.errados} errados · {g.brancos} em branco</div>
+        {minimoTotal != null && <span className={`etiqueta ${g.nota >= minimoTotal && porArea.every(x => x.nota >= (x.a.minimo ?? 0)) ? 'ok' : ''}`}>{g.nota >= minimoTotal && porArea.every(x => x.nota >= (x.a.minimo ?? 0)) ? 'Acima dos mínimos do edital' : 'Abaixo de algum mínimo do edital'}</span>}
+      </div>
+      {porArea.length > 0 && (
+        <div className="rolavel-x" style={{ marginTop: 12 }}>
+          <table className="tabela">
+            <thead><tr><th>Área</th><th>Itens</th><th>Certos</th><th>Errados</th><th>Nota</th>{completo && <th>Mínimo</th>}</tr></thead>
+            <tbody>{porArea.map(x => (
+              <tr key={x.a.id}><td>{x.a.nome}</td><td>{x.itens}</td><td>{x.certos}</td><td>{x.errados}</td>
+                <td className="numero" style={{ color: completo && x.a.minimo != null && x.nota < x.a.minimo ? 'var(--erro)' : undefined }}>{x.nota}</td>
+                {completo && <td>{x.a.minimo ?? '—'}</td>}</tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+      <p className="mini suave" style={{ margin: '10px 0 0' }}>{completo ? 'Mínimos do Edital n.º 31/2022: 10 pontos em básicos, 8 em complementares, 12 em específicos e 34 no total.' : 'Para comparar com os mínimos do edital, faça o simulado no formato oficial (120 itens: 40 + 30 + 50).'}</p>
+    </section>
+  );
+}
 
 interface Estado { respostas: Record<string, Resposta>; marcadas: string[]; reveladas: string[]; atual: number; tempos: Record<string, number>; decorridoMs: number; pausado?: boolean }
 
@@ -30,6 +70,7 @@ export default function Resolver() {
 
 function Resolucao({ sim, aoFinalizar }: { sim: any; aoFinalizar: () => void }) {
   const { porId, textos, toast, registrarResultado, recarregarProgresso } = useApp();
+  const notaLiq = !!useCurso().notaLiquida;
   const ids: string[] = sim.questoes;
   const qs = ids.map(i => porId.get(i)).filter(Boolean) as NonNullable<ReturnType<typeof porId.get>>[];
   const [e, setE] = useState<Estado>(() => ({ respostas: {}, marcadas: [], reveladas: [], atual: 0, tempos: {}, decorridoMs: 0, ...sim.estado, pausado: false }));
@@ -191,7 +232,7 @@ function Resolucao({ sim, aoFinalizar }: { sim: any; aoFinalizar: () => void }) 
         rodape={<><button className="btn btn-fantasma" onClick={() => setConfirmar(false)}>Continuar resolvendo</button><button className="btn btn-latao" disabled={finalizando} onClick={() => finalizar()}>{finalizando ? 'Enviando…' : 'Finalizar e ver resultado'}</button></>}>
         <div className="coluna">
           <p style={{ margin: 0 }}>Você respondeu <strong>{respondidas}</strong> de <strong>{qs.length}</strong> questões.</p>
-          {qs.length - respondidas > 0 && <div className="feedback nok" style={{ marginTop: 0 }}><div className="corpo pequeno">{qs.length - respondidas} questões em branco contarão como erradas.</div></div>}
+          {qs.length - respondidas > 0 && <div className={`feedback ${notaLiq ? 'neutro' : 'nok'}`} style={{ marginTop: 0 }}><div className="corpo pequeno">{notaLiq ? `${qs.length - respondidas} itens em branco valem zero (não descontam, como na prova).` : `${qs.length - respondidas} questões em branco contarão como erradas.`}</div></div>}
           {incompletas > 0 && <div className="feedback neutro" style={{ marginTop: 0 }}><div className="corpo pequeno">{incompletas} questões de certo/errado têm itens sem resposta.</div></div>}
           {e.marcadas.length > 0 && <div className="pequeno">Marcadas para revisar: {e.marcadas.map(m => <button key={m} className="btn btn-fantasma btn-p" onClick={() => { setConfirmar(false); ir(ids.indexOf(m)); }}>{ids.indexOf(m) + 1}</button>)}</div>}
           <p className="mini suave" style={{ margin: 0 }}>Depois de finalizar, as respostas não podem ser alteradas.</p>
@@ -203,6 +244,7 @@ function Resolucao({ sim, aoFinalizar }: { sim: any; aoFinalizar: () => void }) 
 
 function Resultado({ sim }: { sim: any }) {
   const { porId, textos } = useApp();
+  const cfg = useCurso();
   const nav = useNavigate();
   const ids: string[] = sim.questoes;
   const qs = ids.map(i => porId.get(i)!).filter(Boolean);
@@ -213,7 +255,7 @@ function Resultado({ sim }: { sim: any }) {
   const [outras, setOutras] = useState<any[]>([]);
   useEffect(() => { get('/api/simulados').then(l => setOutras(l.filter((s: any) => s.status === 'finalizado' && s.id !== sim.id && JSON.stringify(s.config) === JSON.stringify(sim.config)))).catch(() => {}); }, [sim.id]);
   const corr = useMemo(() => Object.fromEntries(qs.map(q => [q.id, corrigir(q, est.respostas?.[q.id] ?? null)])), [sim]);
-  const porDisc = (['LP', 'MA'] as const).map(d => { const l = qs.filter(q => q.disciplina === d); return { rotulo: DISCIPLINAS[d], n: l.length, pct: l.length ? l.reduce((s, q) => s + corr[q.id].pontos, 0) / l.length : 0 }; }).filter(x => x.n);
+  const porDisc = cfg.disciplinas.map(({ id: d, nome }) => { const l = qs.filter(q => q.disciplina === d); return { rotulo: nome, n: l.length, pct: l.length ? l.reduce((s, q) => s + corr[q.id].pontos, 0) / l.length : 0 }; }).filter(x => x.n);
   const porOrigem = (['real', 'inedita'] as const).map(o => { const l = qs.filter(q => q.origem === o); return { rotulo: o === 'real' ? 'Reais' : 'Inéditas', n: l.length, pct: l.length ? l.reduce((s, q) => s + corr[q.id].pontos, 0) / l.length : 0 }; }).filter(x => x.n);
   const assuntos = [...new Set(qs.map(q => q.assunto))].map(a => { const l = qs.filter(q => q.assunto === a); return { rotulo: a, n: l.length, pct: l.reduce((s, q) => s + corr[q.id].pontos, 0) / l.length }; }).sort((a, b) => a.pct - b.pct);
   const p = sim.total ? sim.pontos / sim.total : 0;
@@ -249,6 +291,7 @@ function Resultado({ sim }: { sim: any }) {
           <div><h4 style={{ fontFamily: 'var(--sans)', fontSize: 13, marginBottom: 10 }}>Por assunto</h4><BarrasH dados={assuntos.slice(0, 7)} /></div>
         </section>
       </div>
+      {cfg.notaLiquida && <NotaLiquida qs={qs} corr={corr} areas={cfg.areas} />}
       <section style={{ marginTop: 18 }}>
         <div className="linha entre" style={{ marginBottom: 10 }}>
           <h2>Revisão das questões</h2>

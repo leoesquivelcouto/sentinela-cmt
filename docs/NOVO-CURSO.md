@@ -36,10 +36,12 @@ modulo: () => import('../cursos/meu-curso/CursoMeuCurso.tsx'),
 numeros: [{ valor: '500', rotulo: 'questões' }],
 ```
 
-O curso `cmt-6ano` é a referência de módulo completo:
-- **`CursoCMT.tsx`** define as rotas internas.
+As telas de estudo são compartilhadas por todos os cursos e ficam em `web/src/cursos/comum/`:
+- **`AmbienteCurso.tsx`** carrega o banco do curso e define as rotas internas (aceita rotas extras).
 - **`Layout.tsx`** é a moldura do curso.
-- **`paginas/`** reúne as telas.
+- **`paginas/`** reúne as telas (painel, banco, simulados, revisão, desempenho, biblioteca).
+
+Um módulo só precisa de uma **configuração** (`ConfigCurso`, em `web/src/plataforma/configCurso.tsx`): disciplinas, pastas de dados, modelos de simulado, áreas da prova, correção com nota líquida e páginas extras. Exemplos: `cmt-6ano/CursoCMT.tsx` e `seedf-pedagogia/config.ts` (este com a página extra "O que cai"). Os códigos de disciplina também entram em `DISCIPLINAS`, em `shared/types.ts`.
 
 As páginas de um curso escrevem caminhos como se o curso fosse um site independente (`/questoes`, `/simulados/novo`). Para isso, importam `Link`, `NavLink`, `Navigate` e `useNavigate` de `web/src/plataforma/navegacao.tsx`, e `BaseCurso` acrescenta `/cursos/<slug>` a esses caminhos. Para sair do curso (catálogo, conta), use `LinkPlataforma`.
 
@@ -55,7 +57,7 @@ As páginas de um curso escrevem caminhos como se o curso fosse um site independ
 
 - **Conteúdo estático** (questões, textos, arquivos): fica em `web/public/cursos/<slug>/`. O CMT usa `web/public/data` e `web/public/arquivos`, que continuam como estão.
 - **Progresso do usuário** (respostas, simulados, favoritos, anotações, revisão): deve ficar separado por curso no Firestore, em `usuarios/{uid}/cursos/<slug>/<coleção>/{doc}`. O CMT mantém as coleções que já usa em `usuarios/{uid}/…`.
-  - Ao criar o primeiro curso com progresso próprio, acrescente a regra abaixo a `firestore.rules`, com as mesmas validações das coleções do CMT, e publique com `npm run deploy:regras`:
+  - A regra abaixo já está em `firestore.rules` (publicada com o curso SEEDF); confira antes de publicar um curso novo a `firestore.rules`, com as mesmas validações das coleções do CMT, e publique com `npm run deploy:regras`:
 
 ```
 match /usuarios/{uid}/cursos/{curso}/{colecao}/{doc} {

@@ -41,7 +41,7 @@ export function PlataformaLayout() {
       <main id="conteudo" className="plat-conteudo conteudo" key={loc.pathname}><Outlet /></main>
       <footer className="plat-rodape">
         <span className="linha" style={{ gap: 8 }}><Emblema tamanho={16} /><strong>Sentinela</strong></span>
-        <span className="mini suave">{CURSOS.length} cursos no catálogo · {CURSOS.filter(disponivel).length} disponível · novos cursos são publicados aos poucos</span>
+        <span className="mini suave">{CURSOS.length} cursos no catálogo · {CURSOS.filter(disponivel).length} {CURSOS.filter(disponivel).length === 1 ? 'disponível' : 'disponíveis'} · novos cursos são publicados aos poucos</span>
       </footer>
       <Modal titulo="Sua conta" aberto={menu} onFechar={() => setMenu(false)}>
         <div className="perfil-linha">

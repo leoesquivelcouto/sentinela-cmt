@@ -6,6 +6,7 @@ import { ordenar } from '../../../shared/generator.ts';
 import { rng } from '../../../shared/rng.ts';
 import { Modal } from './ui.tsx';
 import { url } from '../backend.ts';
+import { useCurso } from '../plataforma/configCurso.tsx';
 
 async function paraDataUrl(url: string): Promise<string> {
   const r = await fetch(url);
@@ -49,7 +50,8 @@ export async function baixarPdf(questoes: Questao[], textos: Record<string, Text
 export function PdfDialog({ aberto, onFechar, questoes, textos, tituloPadrao }: { aberto: boolean; onFechar: () => void; questoes: Questao[]; textos: Record<string, Texto>; tituloPadrao: string }) {
   const [titulo, setTitulo] = useState(tituloPadrao);
   const [subtitulo, setSubtitulo] = useState('');
-  const [instituicao, setInstituicao] = useState('Preparação para o Colégio Militar Tiradentes – 6º ano');
+  const cfg = useCurso();
+  const [instituicao, setInstituicao] = useState(cfg.instituicao);
   const [conteudo, setConteudo] = useState<OpcoesPdf['conteudo']>('ambos');
   const [explicacoes, setExplicacoes] = useState(true);
   const [identificar, setIdentificar] = useState(true);
@@ -61,7 +63,7 @@ export function PdfDialog({ aberto, onFechar, questoes, textos, tituloPadrao }: 
   const gerar = async () => {
     setGerando(true); setErro('');
     try {
-      const qs = ordem === 'atual' ? questoes : ordenar(questoes, ordem, rng(Date.now() % 2 ** 31));
+      const qs = ordem === 'atual' ? questoes : ordenar(questoes, ordem, rng(Date.now() % 2 ** 31), cfg.prioridade);
       const slug = titulo.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '_').replace(/^_|_$/g, '').toLowerCase() || 'simulado';
       await baixarPdf(qs, textos, { titulo, subtitulo: subtitulo || undefined, instituicao, conteudo, explicacoes, identificarOrigem: identificar, marcarRespostas: marcar, campoNome, data: new Date().toLocaleDateString('pt-BR'),
         instrucoes: conteudo !== 'gabarito' ? 'Leia cada questão com atenção. Nas questões de múltipla escolha, marque uma única alternativa; nas de certo ou errado, julgue cada item.' : undefined }, `${slug}_${conteudo}.pdf`);

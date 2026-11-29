@@ -5,7 +5,7 @@ import { get } from '../../../api.ts';
 import { Carregando, Modal, Vazio } from '../../../components/ui.tsx';
 import { normalizar } from '../../../../../shared/filters.ts';
 
-interface Arquivo { id: string; url: string; titulo: string; descricao?: string; categoria: string; ano: number | null; disciplina: string; formato: string; tamanho: number; paginas: number | null; visualizavel: boolean; grupo?: string; variante?: string }
+interface Arquivo { id: string; url: string; titulo: string; descricao?: string; categoria: string; ano: number | null; disciplina: string; formato: string; tamanho: number; paginas: number | null; visualizavel: boolean; grupo?: string; variante?: string; grupoTitulo?: string }
 
 const tam = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`);
 const ICONE: Record<string, typeof FileText> = { PDF: FileText, CSV: FileSpreadsheet, JSON: FileArchive, DOCX: FileText, MD: FileText, SQL: FileArchive };
@@ -36,22 +36,25 @@ export default function Biblioteca() {
     const ts = normalizar(busca).split(/\s+/).filter(Boolean);
     return (dados?.arquivos ?? []).filter(a => (cat === 'todas' || a.categoria === cat) && (!ano || a.ano === ano) && ts.every(t => normalizar(`${a.titulo} ${a.descricao ?? ''} ${a.url}`).includes(t)));
   }, [dados, busca, cat, ano]);
+  // uma linha por prova (grupo); um ano pode ter mais de uma prova, e uma prova mais de um caderno
   const provasPorAno = useMemo(() => {
-    const m = new Map<number, { sem?: Arquivo; com?: Arquivo; gab: Arquivo[] }>();
+    const m = new Map<string, { ano: number; rotulo: string; sem: Arquivo[]; com?: Arquivo; gab: Arquivo[] }>();
     for (const a of dados?.arquivos ?? []) {
       if (!a.ano || !a.grupo?.startsWith('prova-')) continue;
-      const e = m.get(a.ano) ?? { gab: [] };
-      if (a.variante === 'sem_gabarito' && !a.url.includes('caderno')) e.sem = a;
+      const e = m.get(a.grupo) ?? { ano: a.ano, rotulo: a.grupoTitulo ?? String(a.ano), sem: [], gab: [] };
+      if (a.variante === 'sem_gabarito' && !a.url.includes('caderno')) e.sem.push(a);
       else if (a.variante === 'com_gabarito') e.com = a;
       else if (a.categoria.startsWith('gabaritos')) e.gab.push(a);
-      m.set(a.ano, e);
+      m.set(a.grupo, e);
     }
-    return [...m.entries()].sort((a, b) => b[0] - a[0]);
+    return [...m.values()].sort((a, b) => b.ano - a.ano || a.rotulo.localeCompare(b.rotulo));
   }, [dados]);
 
   if (erro) return <Vazio icone={<FolderSearch />} titulo="Não foi possível carregar a biblioteca">{erro}</Vazio>;
   if (!dados) return <Carregando />;
   const mostrandoProvas = cat === 'todas' && !busca && !ano;
+  const varias = provasPorAno.some(e => e.rotulo !== String(e.ano));
+  const comGab = provasPorAno.some(e => e.com);
   return (
     <>
       <div className="cabecalho-pagina">
@@ -59,16 +62,16 @@ export default function Biblioteca() {
       </div>
       {mostrandoProvas && (
         <section className="cartao" style={{ marginBottom: 18 }}>
-          <div className="cartao-titulo" style={{ padding: '18px 20px 0' }}><h3>Provas por ano</h3><span className="mini suave">baixe com ou sem gabarito</span></div>
+          <div className="cartao-titulo" style={{ padding: '18px 20px 0' }}><h3>{varias ? 'Provas anteriores' : 'Provas por ano'}</h3><span className="mini suave">{comGab ? 'baixe com ou sem gabarito' : 'prova e gabarito oficial'}</span></div>
           <div className="rolavel-x">
             <table className="tabela blocos">
-              <thead><tr><th>Ano</th><th>Prova</th><th>Prova + gabarito</th><th>Gabaritos</th></tr></thead>
+              <thead><tr><th>{varias ? 'Prova' : 'Ano'}</th><th>{varias ? 'Caderno' : 'Prova'}</th>{comGab && <th>Prova + gabarito</th>}<th>Gabaritos</th></tr></thead>
               <tbody>
-                {provasPorAno.map(([a, e]) => (
-                  <tr key={a}>
-                    <td className="numero" style={{ fontSize: 17 }}>{a}</td>
-                    <td data-rot="Prova">{e.sem && <div className="linha" style={{ flexWrap: 'nowrap' }}><button className="btn btn-fantasma btn-p" onClick={() => setVer(e.sem!)}><Eye size={14} />Ver</button><a className="btn btn-sec btn-p" href={e.sem.url} download><Download size={14} />{tam(e.sem.tamanho)}</a></div>}</td>
-                    <td data-rot="Com gabarito">{e.com && <div className="linha" style={{ flexWrap: 'nowrap' }}><button className="btn btn-fantasma btn-p" onClick={() => setVer(e.com!)}><Eye size={14} />Ver</button><a className="btn btn-sec btn-p" href={e.com.url} download><Download size={14} />{tam(e.com.tamanho)}</a></div>}</td>
+                {provasPorAno.map(e => (
+                  <tr key={e.rotulo}>
+                    <td className={varias ? 'pequeno' : 'numero'} style={varias ? { fontWeight: 700 } : { fontSize: 17 }}>{e.rotulo}</td>
+                    <td data-rot="Prova"><div className="coluna" style={{ gap: 4 }}>{e.sem.map(s => <div key={s.id} className="linha" style={{ flexWrap: 'nowrap' }}><button className="btn btn-fantasma btn-p" onClick={() => setVer(s)} title={s.titulo}><Eye size={14} />Ver{e.sem.length > 1 ? (s.titulo.includes('básicos') ? ' (básicos)' : ' (específicos)') : ''}</button><a className="btn btn-sec btn-p" href={s.url} download><Download size={14} />{tam(s.tamanho)}</a></div>)}</div></td>
+                    {comGab && <td data-rot="Com gabarito">{e.com && <div className="linha" style={{ flexWrap: 'nowrap' }}><button className="btn btn-fantasma btn-p" onClick={() => setVer(e.com!)}><Eye size={14} />Ver</button><a className="btn btn-sec btn-p" href={e.com.url} download><Download size={14} />{tam(e.com.tamanho)}</a></div>}</td>}
                     <td data-rot="Gabaritos"><div className="chips">{e.gab.map(g => <button key={g.id} className="etiqueta" style={{ cursor: 'pointer' }} onClick={() => setVer(g)} title={g.descricao}>{g.categoria === 'gabaritos_oficiais' ? (g.titulo.includes('preliminar') ? 'Preliminar' : 'Oficial') : g.categoria === 'gabaritos_propostos' ? 'Proposto' : 'Transcrito'}</button>)}</div></td>
                   </tr>
                 ))}

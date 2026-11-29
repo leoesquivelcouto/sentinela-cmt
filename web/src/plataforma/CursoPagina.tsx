@@ -49,7 +49,7 @@ export default function CursoPagina() {
       <section className="cartao curso-aviso">
         <div>
           <h3>Este curso ainda não tem conteúdo publicado</h3>
-          <p>O espaço do curso já está criado. Questões, simulados, provas e materiais serão publicados aqui à medida que forem preparados e revisados, com o mesmo padrão do curso do Colégio Militar Tiradentes. Seu progresso neste curso ficará separado do progresso nos demais.</p>
+          <p>O espaço do curso já está criado. Questões, simulados, provas e materiais serão publicados aqui à medida que forem preparados e revisados, com o mesmo padrão dos cursos já completos. Seu progresso neste curso ficará separado do progresso nos demais.</p>
         </div>
         <div className="linha">
           <Link to="/" className="btn btn-sec"><ArrowLeft size={16} />Explorar o catálogo</Link>

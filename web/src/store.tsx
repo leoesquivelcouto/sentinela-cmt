@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Questao, Texto } from '../../shared/types.ts';
 import { isSimulavel } from '../../shared/types.ts';
 import { get, put, del } from './api.ts';
+import { definirCurso, type DestinoCurso } from './backend.ts';
 
 export interface Usuario { id: number; usuario: string; nome: string }
 export interface Progresso { ultimo: Record<string, boolean>; favoritos: string[]; anotacoes: Record<string, string>; revisaoPendentes: number }
@@ -9,8 +10,10 @@ export interface Progresso { ultimo: Record<string, boolean>; favoritos: string[
 interface Ctx {
   usuario: Usuario | null | undefined;
   setUsuario: (u: Usuario | null) => void;
-  /** Banco do curso CMT: só é baixado quando o curso é aberto (o catálogo não precisa dele). */
-  carregarBanco: () => void;
+  /** Banco de um curso: só é baixado quando o curso é aberto (o catálogo não precisa dele). */
+  carregarBanco: (d: DestinoCurso) => void;
+  /** Curso cujo banco e progresso estão carregados. */
+  bancoCurso: string | null;
   questoes: Questao[]; textos: Record<string, Texto>; porId: Map<string, Questao>; carregando: boolean; erroBanco: string | null;
   progresso: Progresso; recarregarProgresso: () => Promise<void>;
   registrarResultado: (id: string, correta: boolean) => void;
@@ -34,8 +37,9 @@ export function Provedor({ children }: { children: ReactNode }) {
   const [questoes, setQuestoes] = useState<Questao[]>([]);
   const [textos, setTextos] = useState<Record<string, Texto>>({});
   const [carregando, setCarregando] = useState(false);
-  const [bancoPedido, setBancoPedido] = useState(false);
-  const carregarBanco = useCallback(() => setBancoPedido(true), []);
+  const [bancoPedido, setBancoPedido] = useState<DestinoCurso | null>(null);
+  const [bancoCurso, setBancoCurso] = useState<string | null>(null);
+  const carregarBanco = useCallback((d: DestinoCurso) => { definirCurso(d); setBancoPedido(p => (p?.slug === d.slug ? p : d)); }, []);
   const [erroBanco, setErroBanco] = useState<string | null>(null);
   const [progresso, setProgresso] = useState<Progresso>({ ultimo: {}, favoritos: [], anotacoes: {}, revisaoPendentes: 0 });
   const [toasts, setToasts] = useState<{ id: number; msg: string; tipo: string }[]>([]);
@@ -79,12 +83,15 @@ export function Provedor({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!usuario || !bancoPedido) return;
-    setCarregando(true); setErroBanco(null);
-    Promise.all([get<{ questoes: Questao[]; textos: Record<string, Texto> }>('/api/banco'), recarregarProgresso()])
-      .then(([b]) => { setQuestoes(b.questoes); setTextos(b.textos); })
-      .catch(e => setErroBanco(e.message))
-      .finally(() => setCarregando(false));
-  }, [usuario, bancoPedido, recarregarProgresso]);
+    let vivo = true;
+    setCarregando(true); setErroBanco(null); setBancoCurso(null); setQuestoes([]); setTextos({});
+    setProgresso({ ultimo: {}, favoritos: [], anotacoes: {}, revisaoPendentes: 0 });
+    Promise.all([get<{ questoes: Questao[]; textos: Record<string, Texto> }>('/api/banco'), get<Progresso>('/api/progresso')])
+      .then(([b, p]) => { if (!vivo) return; setQuestoes(b.questoes); setTextos(b.textos); setProgresso(p); setBancoCurso(bancoPedido.slug); })
+      .catch(e => { if (vivo) setErroBanco(e.message); })
+      .finally(() => { if (vivo) setCarregando(false); });
+    return () => { vivo = false; };
+  }, [usuario?.id, bancoPedido]);
 
   const porId = useMemo(() => new Map(questoes.map(q => [q.id, q])), [questoes]);
   const simulaveis = useMemo(() => questoes.filter(isSimulavel).length, [questoes]);
@@ -101,7 +108,7 @@ export function Provedor({ children }: { children: ReactNode }) {
     setProgresso(p => { const a = { ...p.anotacoes }; if (texto.trim()) a[id] = texto; else delete a[id]; return { ...p, anotacoes: a }; });
   };
 
-  return <C.Provider value={{ usuario, setUsuario, carregarBanco, questoes, textos, porId, carregando, erroBanco, progresso, recarregarProgresso, registrarResultado, alternarFavorito, salvarAnotacao, toast, toasts, tema, setTema, leitura, setLeitura, simulaveis }}>{children}</C.Provider>;
+  return <C.Provider value={{ usuario, setUsuario, carregarBanco, bancoCurso, questoes, textos, porId, carregando, erroBanco, progresso, recarregarProgresso, registrarResultado, alternarFavorito, salvarAnotacao, toast, toasts, tema, setTema, leitura, setLeitura, simulaveis }}>{children}</C.Provider>;
 }
 
 export function estadoUsuario(p: Progresso) {

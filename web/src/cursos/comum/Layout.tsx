@@ -6,11 +6,12 @@ import { useApp } from '../../store.tsx';
 import { get, post } from '../../api.ts';
 import { normalizar } from '../../../../shared/filters.ts';
 import { Emblema, Modal, useMovel } from '../../components/ui.tsx';
+import { useCurso, type ConfigCurso } from '../../plataforma/configCurso.tsx';
 
 /** Mantido para compatibilidade: emblema da marca. */
 export function Selo({ tamanho = 20 }: { tamanho?: number }) { return <Emblema tamanho={tamanho} />; }
 
-const NAV = [
+const navDe = (c: ConfigCurso) => [
   { sec: 'Estudar', itens: [
     { to: '/', rotulo: 'Início', icone: Home, fim: true },
     { to: '/questoes', rotulo: 'Banco de questões', icone: LayoutList },
@@ -19,6 +20,7 @@ const NAV = [
     { to: '/favoritas', rotulo: 'Favoritas', icone: Star },
   ] },
   { sec: 'Acompanhar', itens: [
+    ...(c.extras ?? []).map(e => ({ to: e.to, rotulo: e.rotulo, icone: e.icone })),
     { to: '/desempenho', rotulo: 'Desempenho', icone: BarChart3 },
     { to: '/biblioteca', rotulo: 'Biblioteca', icone: FolderOpen },
   ] },
@@ -26,13 +28,15 @@ const NAV = [
 
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
-const PAGINAS = [
+const paginasDe = (c: ConfigCurso) => [
   { t: 'Início', u: '/' }, { t: 'Banco de questões', u: '/questoes' }, { t: 'Novo simulado', u: '/simulados/novo' }, { t: 'Simulados', u: '/simulados' },
-  { t: 'Caderno de erros', u: '/revisao' }, { t: 'Favoritas', u: '/favoritas' }, { t: 'Desempenho', u: '/desempenho' }, { t: 'Biblioteca', u: '/biblioteca' }, { t: 'Configurações', u: '/configuracoes' },
+  { t: 'Caderno de erros', u: '/revisao' }, { t: 'Favoritas', u: '/favoritas' }, ...(c.extras ?? []).map(e => ({ t: e.rotulo, u: e.to })),
+  { t: 'Desempenho', u: '/desempenho' }, { t: 'Biblioteca', u: '/biblioteca' }, { t: 'Configurações', u: '/configuracoes' },
 ];
 
 function PaletaBusca({ aberta, fechar }: { aberta: boolean; fechar: () => void }) {
   const { questoes } = useApp();
+  const PAGINAS = paginasDe(useCurso());
   const nav = useNavigate();
   const [termo, setTermo] = useState('');
   const [ativo, setAtivo] = useState(0);
@@ -105,8 +109,10 @@ function SeletorTema() {
 /** Folha "Mais" do celular: o resto da navegação, tema, conta e sair. */
 function MenuMais({ aberto, fechar, sair, atalhos }: { aberto: boolean; fechar: () => void; sair: () => void; atalhos: () => void }) {
   const { usuario } = useApp();
+  const cfg = useCurso();
   const caminho = useCaminhoCurso();
   const itens = [
+    ...(cfg.extras ?? []).map(e => ({ to: e.to, r: e.rotulo, i: e.icone })),
     { to: '/desempenho', r: 'Desempenho', i: BarChart3 }, { to: '/favoritas', r: 'Favoritas', i: Star }, { to: '/biblioteca', r: 'Biblioteca', i: FolderOpen },
     { to: '/simulados/novo', r: 'Novo simulado', i: Plus }, { to: '/configuracoes', r: 'Configurações', i: Settings },
   ];
@@ -131,7 +137,8 @@ function MenuMais({ aberto, fechar, sair, atalhos }: { aberto: boolean; fechar: 
 function BarraAbas({ abrirMais, maisAberto }: { abrirMais: () => void; maisAberto: boolean }) {
   const { progresso } = useApp();
   const caminho = useCaminhoCurso();
-  const emMais = ['/desempenho', '/favoritas', '/biblioteca', '/configuracoes'].some(p => caminho.startsWith(p));
+  const extras = (useCurso().extras ?? []).map(e => e.to);
+  const emMais = ['/desempenho', '/favoritas', '/biblioteca', '/configuracoes', ...extras].some(p => caminho.startsWith(p));
   const Aba = ({ to, rotulo, icone: I, fim, central, contador }: { to: string; rotulo: string; icone: typeof Home; fim?: boolean; central?: boolean; contador?: number }) => (
     <NavLink to={to} end={fim} className={({ isActive }) => `tab ${central ? 'tab-central' : ''} ${isActive ? 'ativo' : ''}`}>
       <span className="tab-icone"><I size={central ? 24 : 21} strokeWidth={central ? 2.1 : 2} /></span>{rotulo}
@@ -153,6 +160,8 @@ function BarraAbas({ abrirMais, maisAberto }: { abrirMais: () => void; maisAbert
 
 export function Layout({ children }: { children: ReactNode }) {
   const { usuario, setUsuario, progresso, tema, setTema } = useApp();
+  const cfg = useCurso();
+  const NAV = useMemo(() => navDe(cfg), [cfg]);
   const [mais, setMais] = useState(false);
   const [busca, setBusca] = useState(false);
   const [atalhos, setAtalhos] = useState(false);
@@ -179,7 +188,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <a href="#conteudo" className="pular">Pular para o conteúdo</a>
       {!movel && (
         <aside className="lateral" aria-label="Navegação principal">
-          <Link to="/" className="marca"><span className="marca-selo"><Emblema tamanho={22} /></span><span><div className="marca-nome">Sentinela</div><div className="marca-sub">CMT · 6º ANO</div></span></Link>
+          <Link to="/" className="marca"><span className="marca-selo"><Emblema tamanho={22} /></span><span><div className="marca-nome">Sentinela</div><div className="marca-sub">{cfg.marca}</div></span></Link>
           <LinkPlataforma to="/" className="nav-link voltar-catalogo"><ChevronLeft size={16} />Todos os cursos</LinkPlataforma>
           <Link to="/simulados/novo" className="btn btn-latao cta-lateral"><Plus size={17} />Novo simulado</Link>
           {NAV.map(s => (

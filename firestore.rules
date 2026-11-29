@@ -33,6 +33,30 @@ service cloud.firestore {
       match /anotacoes/{id} { allow read, delete: if dono(uid); allow create, update: if dono(uid) && id.size() <= 40 && texto(request.resource.data.texto, 4000); }
       match /revisao/{id} { allow read, delete: if dono(uid); allow create, update: if dono(uid) && id.size() <= 40 && request.resource.data.caixa is int; }
       match /salvos/{id} { allow read, delete: if dono(uid); allow create, update: if dono(uid) && texto(request.resource.data.nome, 60) && request.resource.data.tipo in ['filtro', 'modelo'] && texto(request.resource.data.dados, 20000); }
+
+      // Progresso dos demais cursos (o CMT usa as coleções acima): mesmas validações, separado por curso.
+      match /cursos/{curso} {
+        match /respostas/{id} {
+          allow read, delete: if dono(uid) && curso.size() <= 60;
+          allow create: if dono(uid) && curso.size() <= 60
+            && request.resource.data.keys().hasOnly(['q', 'r', 'c', 'p', 't', 'ctx', 's', 'em'])
+            && texto(request.resource.data.q, 40) && texto(request.resource.data.r, 200)
+            && request.resource.data.c in [0, 1] && request.resource.data.p is number && request.resource.data.p >= 0 && request.resource.data.p <= 1
+            && request.resource.data.ctx in ['pratica', 'revisao', 'simulado'] && iso(request.resource.data.em);
+          allow update: if false;
+        }
+        match /simulados/{id} {
+          allow read, delete: if dono(uid) && curso.size() <= 60;
+          allow create, update: if dono(uid) && curso.size() <= 60
+            && texto(request.resource.data.titulo, 100) && texto(request.resource.data.config, 20000)
+            && texto(request.resource.data.estado, 200000) && request.resource.data.questoes is list && request.resource.data.questoes.size() <= 120
+            && request.resource.data.status in ['andamento', 'finalizado'];
+        }
+        match /favoritos/{id} { allow read, delete: if dono(uid); allow create, update: if dono(uid) && curso.size() <= 60 && id.size() <= 40 && iso(request.resource.data.em); }
+        match /anotacoes/{id} { allow read, delete: if dono(uid); allow create, update: if dono(uid) && curso.size() <= 60 && id.size() <= 40 && texto(request.resource.data.texto, 4000); }
+        match /revisao/{id} { allow read, delete: if dono(uid); allow create, update: if dono(uid) && curso.size() <= 60 && id.size() <= 40 && request.resource.data.caixa is int; }
+        match /salvos/{id} { allow read, delete: if dono(uid); allow create, update: if dono(uid) && curso.size() <= 60 && texto(request.resource.data.nome, 60) && request.resource.data.tipo in ['filtro', 'modelo'] && texto(request.resource.data.dados, 20000); }
+      }
     }
     match /{caminho=**} { allow read, write: if false; }
   }
