@@ -1,56 +1,51 @@
 import React, { Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import '@fontsource-variable/fraunces/full.css';
 import '@fontsource-variable/fraunces/full-italic.css';
 import '@fontsource-variable/plus-jakarta-sans';
 import './styles.css';
+import './plataforma/plataforma.css';
 import { Provedor, useApp } from './store.tsx';
-import { Layout } from './components/Layout.tsx';
-import { Abertura, Carregando, Toasts, Vazio } from './components/ui.tsx';
-import { AlertTriangle } from 'lucide-react';
-import Entrar from './pages/Entrar.tsx';
+import { Abertura, Carregando, Toasts } from './components/ui.tsx';
+import Entrar from './plataforma/Entrar.tsx';
+import { PlataformaLayout } from './plataforma/PlataformaLayout.tsx';
+import { CURSOS, caminhoCurso, disponivel } from './plataforma/cursos.ts';
 
-const Painel = lazy(() => import('./pages/Painel.tsx'));
-const Questoes = lazy(() => import('./pages/Questoes.tsx'));
-const QuestaoPagina = lazy(() => import('./pages/QuestaoPagina.tsx'));
-const Simulados = lazy(() => import('./pages/Simulados.tsx'));
-const NovoSimulado = lazy(() => import('./pages/NovoSimulado.tsx'));
-const Resolver = lazy(() => import('./pages/Resolver.tsx'));
-const Biblioteca = lazy(() => import('./pages/Biblioteca.tsx'));
-const Desempenho = lazy(() => import('./pages/Desempenho.tsx'));
-const Revisao = lazy(() => import('./pages/Revisao.tsx'));
-const Configuracoes = lazy(() => import('./pages/Configuracoes.tsx'));
+const Catalogo = lazy(() => import('./plataforma/Catalogo.tsx'));
+const CursoPagina = lazy(() => import('./plataforma/CursoPagina.tsx'));
+const Conta = lazy(() => import('./plataforma/Conta.tsx'));
+// cada curso com conteúdo é um módulo carregado sob demanda
+const MODULOS = Object.fromEntries(CURSOS.filter(disponivel).map(c => [c.slug, lazy(c.modulo!)]));
+
+/** Endereços da primeira versão (curso do CMT na raiz) continuam funcionando. */
+const LEGADO_CMT = ['questoes', 'favoritas', 'simulados', 'revisao', 'desempenho', 'biblioteca', 'configuracoes'];
+function RedirecionarLegado() {
+  const { pathname, search } = useLocation();
+  return <Navigate to={`${caminhoCurso('cmt-6ano')}${pathname}${search}`} replace />;
+}
 
 function Rotas() {
-  const { usuario, carregando, erroBanco, questoes, toasts } = useApp();
+  const { usuario, toasts } = useApp();
   if (usuario === undefined) return <Abertura />;
   if (!usuario) return <><Entrar /><Toasts itens={toasts} /></>;
   return (
-    <Layout>
-      {erroBanco ? <Vazio icone={<AlertTriangle />} titulo="Não foi possível carregar o banco de questões">{erroBanco}<div style={{ marginTop: 12 }}><button className="btn btn-primario" onClick={() => location.reload()}>Tentar de novo</button></div></Vazio>
-        : carregando || !questoes.length ? <Abertura texto="Carregando o banco de questões" />
-        : (
-          <Suspense fallback={<Carregando />}>
-            <Routes>
-              <Route path="/" element={<Painel />} />
-              <Route path="/questoes" element={<Questoes />} />
-              <Route path="/favoritas" element={<Questoes favoritas />} />
-              <Route path="/questoes/:id" element={<QuestaoPagina />} />
-              <Route path="/simulados" element={<Simulados />} />
-              <Route path="/simulados/novo" element={<NovoSimulado />} />
-              <Route path="/simulados/:id" element={<Resolver />} />
-              <Route path="/revisao" element={<Revisao />} />
-              <Route path="/revisao/:id" element={<QuestaoPagina contexto="revisao" />} />
-              <Route path="/desempenho" element={<Desempenho />} />
-              <Route path="/biblioteca" element={<Biblioteca />} />
-              <Route path="/configuracoes" element={<Configuracoes />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Suspense>
-        )}
+    <>
+      <Suspense fallback={<Abertura />}>
+        <Routes>
+          {Object.entries(MODULOS).map(([slug, Modulo]) => <Route key={slug} path={`${caminhoCurso(slug)}/*`} element={<Modulo />} />)}
+          <Route element={<PlataformaLayout />}>
+            <Route index element={<Suspense fallback={<Carregando />}><Catalogo /></Suspense>} />
+            <Route path="/cursos" element={<Navigate to="/" replace />} />
+            <Route path="/cursos/:slug" element={<Suspense fallback={<Carregando />}><CursoPagina /></Suspense>} />
+            <Route path="/conta" element={<Suspense fallback={<Carregando />}><Conta /></Suspense>} />
+          </Route>
+          {LEGADO_CMT.map(p => <Route key={p} path={`/${p}/*`} element={<RedirecionarLegado />} />)}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
       <Toasts itens={toasts} />
-    </Layout>
+    </>
   );
 }
 

@@ -38,6 +38,6 @@
     "vite": "^6.4.6",
     "vitest": "^3.2.7"
   },
-  "description": "Plataforma de estudos para o Exame Intelectual do 6º ano do Colégio Militar Tiradentes (PMDF): banco de 1.260 questões, simulados personalizáveis, PDFs e estatísticas.",
+  "description": "Plataforma de estudos multicursos: catálogo com 24 cursos em 9 áreas (concursos, segurança pública, Direito, Pedagogia, tecnologia, técnicos, ENEM). Disponível hoje: Colégio Militar Tiradentes 6º ano (PMDF), com 1.260 questões, 14 provas oficiais, simulados sob medida, PDFs e estatísticas. Os demais cursos serão integrados aos poucos.",
   "license": "MIT"
 }

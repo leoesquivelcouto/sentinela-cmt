@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '../../../plataforma/navegacao.tsx';
 import { CalendarClock, ClipboardList, PartyPopper, Play, Repeat } from 'lucide-react';
-import { useApp } from '../store.tsx';
-import { get } from '../api.ts';
-import { Carregando, SeloOrigem, Vazio, dataCurta } from '../components/ui.tsx';
-import { codificarFiltro } from '../util.ts';
+import { useApp } from '../../../store.tsx';
+import { get } from '../../../api.ts';
+import { Carregando, SeloOrigem, Vazio, dataCurta } from '../../../components/ui.tsx';
+import { codificarFiltro } from '../../../util.ts';
 import { SEQ_KEY } from './Questoes.tsx';
-import { INTERVALOS } from '../../../shared/stats.ts';
+import { INTERVALOS } from '../../../../../shared/stats.ts';
 
 export default function Revisao() {
   const { porId, progresso } = useApp();

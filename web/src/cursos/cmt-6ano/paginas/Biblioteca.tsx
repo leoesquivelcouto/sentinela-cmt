@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Download, Eye, FileArchive, FileSpreadsheet, FileText, FolderSearch, Search } from 'lucide-react';
-import { get } from '../api.ts';
-import { Carregando, Modal, Vazio } from '../components/ui.tsx';
-import { normalizar } from '../../../shared/filters.ts';
+import { get } from '../../../api.ts';
+import { Carregando, Modal, Vazio } from '../../../components/ui.tsx';
+import { normalizar } from '../../../../../shared/filters.ts';
 
 interface Arquivo { id: string; url: string; titulo: string; descricao?: string; categoria: string; ano: number | null; disciplina: string; formato: string; tamanho: number; paginas: number | null; visualizavel: boolean; grupo?: string; variante?: string }
 

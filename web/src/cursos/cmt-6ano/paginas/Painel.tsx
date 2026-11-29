@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '../../../plataforma/navegacao.tsx';
 import { ArrowRight, BookOpen, CalendarCheck, ClipboardList, Flame, FolderOpen, Lightbulb, PlayCircle, Repeat, Target, Trophy } from 'lucide-react';
-import { useApp } from '../store.tsx';
-import { get } from '../api.ts';
-import { Anel, BarrasH, Calendario } from '../components/charts.tsx';
-import { Barra, Carregando, Contador, Metrica, Vazio, dataHora, pct, plural } from '../components/ui.tsx';
-import { codificarFiltro, hojeLocal, NOME_MODO } from '../util.ts';
-import { isSimulavel } from '../../../shared/types.ts';
+import { useApp } from '../../../store.tsx';
+import { get } from '../../../api.ts';
+import { Anel, BarrasH, Calendario } from '../../../components/charts.tsx';
+import { Barra, Carregando, Contador, Metrica, Vazio, dataHora, pct, plural } from '../../../components/ui.tsx';
+import { codificarFiltro, hojeLocal, NOME_MODO } from '../../../util.ts';
+import { isSimulavel } from '../../../../../shared/types.ts';
 
 export default function Painel() {
   const { usuario, questoes, progresso } = useApp();

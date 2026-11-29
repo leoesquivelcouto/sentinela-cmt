@@ -9,6 +9,8 @@ export interface Progresso { ultimo: Record<string, boolean>; favoritos: string[
 interface Ctx {
   usuario: Usuario | null | undefined;
   setUsuario: (u: Usuario | null) => void;
+  /** Banco do curso CMT: só é baixado quando o curso é aberto (o catálogo não precisa dele). */
+  carregarBanco: () => void;
   questoes: Questao[]; textos: Record<string, Texto>; porId: Map<string, Questao>; carregando: boolean; erroBanco: string | null;
   progresso: Progresso; recarregarProgresso: () => Promise<void>;
   registrarResultado: (id: string, correta: boolean) => void;
@@ -32,6 +34,8 @@ export function Provedor({ children }: { children: ReactNode }) {
   const [questoes, setQuestoes] = useState<Questao[]>([]);
   const [textos, setTextos] = useState<Record<string, Texto>>({});
   const [carregando, setCarregando] = useState(false);
+  const [bancoPedido, setBancoPedido] = useState(false);
+  const carregarBanco = useCallback(() => setBancoPedido(true), []);
   const [erroBanco, setErroBanco] = useState<string | null>(null);
   const [progresso, setProgresso] = useState<Progresso>({ ultimo: {}, favoritos: [], anotacoes: {}, revisaoPendentes: 0 });
   const [toasts, setToasts] = useState<{ id: number; msg: string; tipo: string }[]>([]);
@@ -74,13 +78,13 @@ export function Provedor({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!usuario) return;
+    if (!usuario || !bancoPedido) return;
     setCarregando(true); setErroBanco(null);
     Promise.all([get<{ questoes: Questao[]; textos: Record<string, Texto> }>('/api/banco'), recarregarProgresso()])
       .then(([b]) => { setQuestoes(b.questoes); setTextos(b.textos); })
       .catch(e => setErroBanco(e.message))
       .finally(() => setCarregando(false));
-  }, [usuario, recarregarProgresso]);
+  }, [usuario, bancoPedido, recarregarProgresso]);
 
   const porId = useMemo(() => new Map(questoes.map(q => [q.id, q])), [questoes]);
   const simulaveis = useMemo(() => questoes.filter(isSimulavel).length, [questoes]);
@@ -97,7 +101,7 @@ export function Provedor({ children }: { children: ReactNode }) {
     setProgresso(p => { const a = { ...p.anotacoes }; if (texto.trim()) a[id] = texto; else delete a[id]; return { ...p, anotacoes: a }; });
   };
 
-  return <C.Provider value={{ usuario, setUsuario, questoes, textos, porId, carregando, erroBanco, progresso, recarregarProgresso, registrarResultado, alternarFavorito, salvarAnotacao, toast, toasts, tema, setTema, leitura, setLeitura, simulaveis }}>{children}</C.Provider>;
+  return <C.Provider value={{ usuario, setUsuario, carregarBanco, questoes, textos, porId, carregando, erroBanco, progresso, recarregarProgresso, registrarResultado, alternarFavorito, salvarAnotacao, toast, toasts, tema, setTema, leitura, setLeitura, simulaveis }}>{children}</C.Provider>;
 }
 
 export function estadoUsuario(p: Progresso) {

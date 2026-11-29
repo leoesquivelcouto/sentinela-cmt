@@ -1,122 +1,176 @@
-# Sentinela · plataforma de estudos para o Colégio Militar Tiradentes
+# Sentinela · plataforma de estudos multicursos
 
 **[▶ Acessar a plataforma](https://leoesquivelcouto.github.io/sentinela-cmt/)**
 
-Sentinela é uma plataforma web para quem vai fazer o **Exame Intelectual do 6º ano do Colégio Militar Tiradentes (PMDF)**. Ela reúne todas as provas de 2013 a 2026 em um banco de questões auditado. Para cada questão oficial, há duas questões inéditas no mesmo estilo.
+Sentinela é uma plataforma web de estudos organizada em **cursos**. Cada curso tem seu próprio ambiente:
+- banco de questões;
+- simulados personalizáveis;
+- provas e materiais para baixar;
+- caderno de erros com revisão espaçada;
+- estatísticas de desempenho.
 
-O estudante:
-- monta simulados sob medida;
-- resolve no computador ou no celular;
-- gera PDFs prontos para impressão;
-- acompanha a própria evolução com estatísticas e revisão espaçada dos erros.
+Uma única conta dá acesso a todos os cursos, e o progresso de cada um fica separado.
+
+O catálogo reúne **24 cursos em 9 áreas**:
+- Preparação escolar
+- Segurança pública
+- Concursos públicos
+- Direito
+- Educação e Pedagogia
+- Administração e Gestão
+- Informática e Tecnologia
+- Cursos técnicos
+- ENEM e vestibulares
+
+Hoje **um curso está completo**: o do Colégio Militar Tiradentes (6º ano), descrito abaixo. Os demais já têm página, identidade visual e a estrutura do ambiente pronta, e serão integrados aos poucos, com o mesmo padrão de revisão de conteúdo.
 
 | | |
 |---|---|
-| **1.260 questões** | 420 reais (2013–2026) e 840 inéditas, com gabarito e resolução comentada |
-| **99 arquivos** | Provas originais, gabaritos oficiais, 6 provas simuladas e materiais de apoio |
+| **24 cursos** | catálogo com busca, filtro por área e página própria para cada curso |
+| **1 curso completo** | Colégio Militar Tiradentes · 6º ano: 1.260 questões, 14 provas oficiais, 99 arquivos |
 | **Custo zero** | GitHub Pages, Firebase Authentication e Cloud Firestore (plano gratuito) |
 
-## Funcionalidades
+## O catálogo
 
-- **Contas individuais:** cadastro e login por e-mail, recuperação de senha e progresso sincronizado entre aparelhos.
-- **Banco de questões:**
-  - filtros combináveis (origem, matéria, assunto, ano, dificuldade, formato e situação);
-  - busca textual e filtros salvos;
-  - favoritos, anotações e histórico por questão.
-- **Simulados personalizáveis:**
-  - quantidade exata por matéria, por assunto, por proporção entre reais e inéditas e por dificuldade;
-  - o gerador respeita várias cotas ao mesmo tempo e avisa, antes de criar, quando a combinação é impossível;
-  - modelos reutilizáveis;
-  - refazer o mesmo simulado e comparar as tentativas.
-- **Resolução:**
-  - modo prova (gabarito só no fim) e três modos de estudo;
-  - cronômetro com tempo limite, pausa e salvamento automático;
-  - mapa de questões, marcação para revisar, modo foco e atalhos de teclado.
-- **PDFs:** prova, gabarito ou os dois, com opções de cabeçalho, ordem, resoluções, identificação de reais e inéditas e versão do professor.
-- **Estatísticas:**
-  - aproveitamento por matéria, assunto, ano, origem e dificuldade;
-  - evolução diária e tempo médio;
-  - questões que mais erra e comparação entre tentativas;
-  - recomendações automáticas.
+- **Página inicial = catálogo.** Uma busca entende nomes, siglas e bancas (por exemplo "pmdf", "oab", "inss"), ao lado de filtros por área. Os cursos aparecem agrupados por categoria, e o filtro e a busca ficam no endereço, para compartilhar.
+- **Identidade por curso.** Cada curso define só uma cor e um ícone. A plataforma gera a capa (gradiente, padrão gráfico da área e textura), os destaques e os selos.
+- **Ambiente de cada curso.** Fica em `/cursos/<curso>`. Os cursos em preparação mostram os módulos que terão (questões, simulados, materiais, caderno de erros e desempenho), sem conteúdo provisório.
+- **Navegação contínua.** Na transição entre o catálogo e o curso, a capa do card vira a capa da página do curso (View Transitions API). Uma seção de vistos recentemente ajuda a voltar ao que se estava estudando.
+
+## Curso disponível: Colégio Militar Tiradentes · 6º ano
+
+Preparação para o **Exame Intelectual do 6º ano do Colégio Militar Tiradentes (PMDF)**, com Língua Portuguesa e Matemática.
+
+**Conteúdo:**
+- **420 questões oficiais** de todas as provas de 2013 a 2026, transcritas e auditadas.
+- **840 questões inéditas** no mesmo estilo, duas para cada questão oficial, com resolução comentada.
+- **Gabaritos:**
+  - de 2019 a 2026, os definitivos oficiais;
+  - de 2013 a 2018, que a banca não publicou, gabaritos resolvidos e conferidos, identificados como propostos.
+- **99 arquivos:** provas originais, gabaritos oficiais, 6 provas simuladas e materiais de apoio, para ver ou baixar com ou sem gabarito.
+
+**Banco de questões:**
+- filtros combináveis (origem, matéria, assunto, ano, dificuldade, formato e situação);
+- busca textual e filtros salvos;
+- favoritos, anotações e histórico de tentativas por questão.
+
+**Simulados:**
+- composição exata por matéria, por assunto, por proporção entre oficiais e inéditas e por dificuldade;
+- o gerador respeita várias cotas ao mesmo tempo e avisa antes de criar quando a combinação é impossível;
+- modelos prontos, como a prova no formato oficial (30 questões, 3 horas), e modelos salvos pelo usuário;
+- refazer o mesmo simulado e comparar as tentativas.
+
+**Resolução:**
+- modo prova (gabarito só no fim) e três modos de estudo com correção imediata;
+- cronômetro com limite, pausa e salvamento automático;
+- mapa de questões, marcação para revisar, modo foco e atalhos de teclado.
+
+**Outros recursos:**
+- **Resultado:** aproveitamento por matéria, origem e assunto, tempo por questão e revisão comentada de cada item.
+- **PDFs:** prova, gabarito ou os dois, com versão do professor.
 - **Caderno de erros:** repetição espaçada (método Leitner) das questões erradas.
-- **Biblioteca:** visualização e download de provas com ou sem gabarito.
-- **Experiência:**
-  - tema claro e escuro, layout para celular;
-  - busca global (Ctrl+K);
-  - acessibilidade: navegação por teclado, rótulos ARIA, alto contraste e respeito a `prefers-reduced-motion`.
+- **Desempenho:**
+  - evolução diária e mapa de atividade;
+  - pontos fracos e recomendações automáticas;
+  - exportação do histórico em CSV ou JSON.
 
 ## Design
 
 A identidade visual se chama **"Latão & Meia-noite"**:
 - **Cores:** papel marfim com textura de grão, tinta azul-meia-noite e latão como cor de assinatura.
-- **Grafismos próprios:** divisas militares, curvas de nível e faixas de condecoração.
+- **Grafismos próprios:** divisas, curvas de nível e faixas de condecoração. Cada área do catálogo tem um padrão gráfico (curvas de nível, grade, diagonais, círculos, ondas, pontos).
 - **Tipografia:** Fraunces, uma serifa variável com eixos óptico, *soft* e *wonk*, para títulos e números. Plus Jakarta Sans para a interface.
 - **Tokens:** cores, sombras, raios e curvas de movimento ficam em variáveis CSS, com tema claro e escuro. A escala de cores segue o modelo de 12 passos da Radix Colors.
 
-O celular foi pensado como produto principal, não como adaptação:
-- **Navegação:** barra de abas inferior ao alcance do polegar, com o botão central de Simulados.
-- **Janelas:** viram folhas que sobem de baixo e fecham ao serem arrastadas para baixo.
-- **Ações principais em barras flutuantes fixas:** responder, próxima questão, mapa do simulado e começar simulado.
-- **Ajustes de celular:** áreas seguras do iPhone (`safe-area-inset`), `100dvh`, campos com 16px para o iOS não dar zoom e ícones para instalar o site na tela inicial.
+O celular foi pensado como produto principal:
+- **Navegação:** barra de abas inferior dentro dos cursos.
+- **Janelas:** viram folhas que sobem de baixo e podem ser arrastadas para fechar.
+- **Ações principais em barras flutuantes:** responder, mapa do simulado e começar simulado.
+- **Catálogo:** cards em formato de lista.
+- **Ajustes de celular:** áreas seguras do iPhone, `100dvh`, campos de 16px (sem zoom no iOS) e ícones para instalar na tela inicial.
 
-Microinterações:
-- **Entrada das páginas** com animação em cascata.
-- **Feedback de resposta:** a alternativa certa pulsa e a errada treme.
-- **Contadores e indicadores:** números que contam até o valor final, anéis e barras que se preenchem ao aparecer.
-- **Abertura e avisos:** o emblema é desenhado durante o carregamento, e os avisos entram com efeito de mola.
-- **Acessibilidade:** tudo respeita `prefers-reduced-motion`.
+**Microinterações:**
+- entrada das páginas em cascata;
+- contadores animados;
+- animação de acerto e erro;
+- emblema desenhado durante o carregamento.
+
+Tudo respeita `prefers-reduced-motion`.
 
 ## Arquitetura
 
 ```
-Navegador (React + TypeScript)
- ├─ shared/        regras de negócio puras, testadas: correção, gerador de simulados, filtros, estatísticas, PDF
- ├─ web/src/       interface (React Router, componentes próprios, gráficos SVG feitos à mão)
- ├─ backend.ts     camada de dados: Firebase Authentication + Cloud Firestore (cache offline)
- └─ public/data    banco de questões estático (JSON) e figuras
-GitHub Pages       hospedagem estática, deploy automático por GitHub Actions
-Firestore Rules    cada usuário só lê e grava os próprios documentos, com validação de formato
+shared/                      motor de estudo puro e testado: modelo de questão, correção, filtros,
+                             gerador de simulados, estatísticas, PDF (disciplinas são códigos livres)
+web/src/
+ ├─ plataforma/              catálogo, página de curso, conta, login, moldura da plataforma
+ │   ├─ cursos.ts            registro de cursos e categorias: única fonte da verdade do catálogo
+ │   └─ navegacao.tsx        Link/NavLink/useNavigate com escopo de curso (base /cursos/<slug>)
+ ├─ cursos/
+ │   └─ cmt-6ano/            módulo do curso: rotas, moldura e páginas, carregado sob demanda
+ ├─ components/              componentes reutilizáveis (questão, gráficos, folhas, toasts)
+ └─ backend.ts               Firebase Authentication + Cloud Firestore (cache offline)
+web/public/                  conteúdo estático dos cursos (questões em JSON, figuras, PDFs)
+GitHub Pages                 hospedagem estática, deploy automático por GitHub Actions
+Firestore Rules              cada usuário só lê e grava os próprios documentos, com validação de formato
 ```
 
 Decisões principais:
-- **Regras de negócio isoladas em `shared/`.** O mesmo código roda no navegador, nos scripts de geração de PDF e nos testes.
-- **Gerador de simulados.** Usa seleção gulosa por escassez com reparo por trocas, o que satisfaz várias cotas ao mesmo tempo (matéria × origem × dificuldade). É determinístico com semente e nunca repete questões, e questões que dividem um texto de apoio ficam juntas.
-- **Estatísticas calculadas a partir dos registros de resposta.** Não usam contadores, então não há contagem duplicada. Questões de certo/errado pontuam por item.
-- **PDF gerado no navegador (pdfmake).** Usa fonte de apoio só para os glifos que a Roboto não cobre.
-- **Versão auto-hospedada.** `docs/auto-hospedado/` guarda uma API Node.js (Express + SQLite embutido, scrypt, sessões httpOnly, proteção CSRF) para quem preferir um servidor próprio.
+- **Catálogo orientado a dados.** Um curso novo é uma entrada em `cursos.ts`. Com ela vêm card, busca, página, identidade e lugar na área. O guia completo está em [`docs/NOVO-CURSO.md`](docs/NOVO-CURSO.md).
+- **Cursos como módulos independentes.** Cada curso com conteúdo é carregado só quando é aberto (code splitting). Quem navega pelo catálogo não baixa o banco de questões de nenhum curso.
+- **Navegação com escopo.** As páginas de um curso usam os próprios caminhos (`/questoes`, `/simulados/novo`), e a plataforma monta o curso sob `/cursos/<slug>`. Um curso pode ser desenvolvido como se fosse um site independente.
+- **Motor compartilhado.** Correção, gerador e estatísticas não conhecem o curso. O mesmo código roda no navegador, nos scripts de geração de PDF e nos testes.
+- **Gerador de simulados.** Usa seleção gulosa por escassez com reparo por trocas, o que satisfaz várias cotas ao mesmo tempo (matéria × origem × dificuldade). É determinístico com semente, nunca repete questões e mantém juntas as questões que dividem um texto de apoio.
+- **Estatísticas a partir dos registros de resposta.** Não usam contadores, então não há contagem duplicada.
+- **Progresso separado por curso** no Firestore (convenção em `docs/NOVO-CURSO.md`).
 
 ## Qualidade dos dados
 
-O banco passou por uma auditoria antes de ser usado nos simulados (relatório completo em [`docs/AUDITORIA.md`](docs/AUDITORIA.md)):
-- 39 questões de Matemática retranscritas a partir das provas: frações empilhadas, potências e fórmulas que o PDF perdia;
-- gabaritos conferidos por resolução;
-- contas das 840 resoluções inéditas verificadas por script;
-- questões anuladas ou defeituosas identificadas e mantidas fora dos simulados.
+O conteúdo de um curso só é publicado depois de auditado. No curso do Colégio Militar Tiradentes (relatório em [`docs/AUDITORIA.md`](docs/AUDITORIA.md)):
+- 39 questões de Matemática foram retranscritas a partir das provas (frações empilhadas, potências e fórmulas);
+- os gabaritos foram conferidos por resolução;
+- as contas das 840 resoluções inéditas foram verificadas por script;
+- questões anuladas ou defeituosas ficam fora dos simulados.
 
-Textos-base de terceiros (crônicas, poemas, reportagens, tirinhas) não são reproduzidos: o site mostra um resumo e abre a prova original na página certa.
+Textos-base de terceiros não são reproduzidos: o site mostra um resumo e abre a prova original na página certa.
+
+## Testes
+
+- **Unitários (Vitest):** 24 testes do motor (correção, gerador de cotas, estatísticas, filtros) e da arquitetura (integridade do catálogo, navegação com escopo).
+- **De ponta a ponta (Playwright, 19 etapas):** rodam no navegador real, contra o Firebase real, no build local ou no site publicado (`E2E_URL=…`). Cobrem:
+  - cadastro;
+  - catálogo, busca e áreas;
+  - todas as páginas de curso e endereços antigos;
+  - banco de questões, prática e favoritos;
+  - simulados: geração, resolução, pausa, salvamento e finalização;
+  - PDF e biblioteca;
+  - desempenho e busca global;
+  - celular sem rolagem horizontal e tema escuro;
+  - isolamento entre contas pelas regras do Firestore;
+  - exclusão de conta.
 
 ## Rodar localmente
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173/sentinela-cmt/
-npm test           # testes unitários (Vitest)
-npm run build      # gera web/dist
+npm test           # testes unitários
+npm run build && npm run test:e2e   # testes de ponta a ponta
 ```
 
 Para usar seu próprio projeto Firebase:
 1. Crie um app web no projeto.
 2. Ative o login por e-mail e senha.
 3. Copie a configuração para `web/src/firebase-config.ts`.
-4. Publique as regras com `firebase deploy --only firestore:rules`.
+4. Publique as regras com `npm run deploy:regras`.
 
 ## Tecnologias
 
-React 18 · TypeScript · Vite · Firebase (Auth + Firestore) · pdfmake · Vitest · Playwright · GitHub Actions · Python (extração e auditoria do banco a partir dos PDFs: PyMuPDF e Pillow)
+React 18 · TypeScript · Vite · React Router · Firebase (Auth + Firestore) · pdfmake · Vitest · Playwright · GitHub Actions · Python (extração e auditoria de conteúdo a partir de PDFs: PyMuPDF e Pillow)
 
 ## Aviso
 
-Projeto independente de estudo, sem vínculo com o Colégio Militar Tiradentes ou com a PMDF. As provas e gabaritos oficiais são documentos públicos divulgados pela instituição. Os gabaritos de 2013 a 2018, que a banca não publicou, são propostos pelo autor e estão identificados como tal.
+Projeto independente de estudo, sem vínculo com as instituições e bancas citadas. As provas e gabaritos oficiais do curso do Colégio Militar Tiradentes são documentos públicos divulgados pela PMDF. Os gabaritos de 2013 a 2018, que a banca não publicou, são propostos pelo autor e estão identificados como tal.
 
 ---
 

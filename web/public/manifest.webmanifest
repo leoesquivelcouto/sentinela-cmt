@@ -1,7 +1,7 @@
 {
-  "name": "Sentinela · estudos para o CMT",
+  "name": "Sentinela · plataforma de estudos",
   "short_name": "Sentinela",
-  "description": "Banco de questões, simulados e estatísticas para o Exame Intelectual do 6º ano do Colégio Militar Tiradentes.",
+  "description": "Plataforma de estudos multicursos: banco de questões, simulados, materiais e estatísticas.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

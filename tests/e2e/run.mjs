@@ -13,6 +13,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cmt-e2e-'));
 const PORTA = 4173;
 const REMOTO = process.env.E2E_URL?.replace(/\/$/, '');
 const BASE = REMOTO ?? `http://localhost:${PORTA}/sentinela-cmt`;
+const CMT = BASE + '/cursos/cmt-6ano';
 const { firebaseConfig } = await import('../../web/src/firebase-config.ts');
 const carimbo = Date.now().toString(36);
 const EMAIL_A = `e2e.a.${carimbo}@example.com`, EMAIL_B = `e2e.b.${carimbo}@example.com`, SENHA = 'senha-e2e-local';
@@ -54,20 +55,52 @@ p.on('pageerror', e => errosConsole.push(e.message));
 p.on('response', r => { if (r.status() >= 400 && !r.url().includes('googleapis.com') && !(REMOTO && r.status() === 404 && r.request().resourceType() === 'document')) errosConsole.push(`${r.status()} ${r.url()}`); });
 
 try {
-  await passo('cadastro cria conta e abre o painel', async () => {
+  await passo('cadastro cria conta e abre o catálogo de cursos', async () => {
     await p.goto(BASE + '/');
     await p.getByRole('button', { name: /Criar conta/ }).click();
     await p.getByLabel('Nome').fill('Estudante E2E');
     await p.getByLabel('E-mail').fill(EMAIL_A);
     await p.getByLabel('Senha').fill(SENHA);
     await p.getByRole('button', { name: 'Criar conta', exact: true }).click();
+    await p.getByRole('heading', { name: /O que você quer/ }).waitFor();
+    esperar(await p.getByText('1.260').first().isVisible(), 'curso do CMT não aparece em destaque no catálogo');
+    await p.screenshot({ path: path.join(capturas, '00-catalogo.png') });
+  });
+
+  await passo('catálogo: busca, áreas, páginas de todos os cursos e endereços antigos', async () => {
+    const cursos = await p.$$eval('a.curso-card', as => [...new Set(as.map(a => a.getAttribute('href')))]);
+    esperar(cursos.length >= 20, `poucos cursos no catálogo (${cursos.length})`);
+    await p.getByLabel('Buscar cursos').fill('enfermagem');
+    await p.waitForTimeout(300);
+    esperar(await p.locator('.grade-cursos a.curso-card').count() === 1, 'busca por "enfermagem" não isolou o curso');
+    await p.getByLabel('Buscar cursos').fill('');
+    await p.getByRole('button', { name: /Direito/ }).click();
+    await p.waitForURL(/area=direito/);
+    esperar(await p.locator('.grade-cursos a.curso-card').count() === 3, 'filtro por área incorreto');
+    // cada curso tem página própria; os sem conteúdo mostram o ambiente vazio
+    for (const href of cursos) {
+      await p.goto(new URL(BASE).origin + href);
+      if (href.endsWith('/cmt-6ano')) continue;
+      await p.getByText('Este curso ainda não tem conteúdo publicado').waitFor();
+      esperar(await p.locator('.modulo-vazio').count() === 5, `módulos ausentes em ${href}`);
+    }
+    await p.goto(BASE + '/cursos/curso-que-nao-existe');
+    await p.getByText('Curso não encontrado').waitFor();
+    await p.goto(BASE + '/questoes?x=1');
+    await p.waitForURL(/\/cursos\/cmt-6ano\/questoes\?x=1$/);
+    await p.goto(BASE + '/');
+    await p.locator('a.destaque-curso').first().click();
+    await p.waitForURL(/\/cursos\/cmt-6ano$/);
     await p.getByRole('heading', { name: /Estudante/ }).waitFor();
-    esperar(await p.getByText('1.260').first().isVisible(), 'total de questões não aparece no painel');
+    esperar(await p.getByText('1.260').first().isVisible(), 'total de questões não aparece no painel do curso');
     await p.screenshot({ path: path.join(capturas, '01-painel.png') });
+    await p.getByRole('link', { name: 'Todos os cursos' }).click();
+    await p.waitForURL(u => new URL(u).pathname.replace(/\/$/, '').endsWith('/sentinela-cmt'));
+    await p.getByText('Vistos recentemente').waitFor();
   });
 
   await passo('banco: filtros combinados e pesquisa textual', async () => {
-    await p.goto(BASE + '/questoes');
+    await p.goto(CMT + '/questoes');
     await p.getByRole('button', { name: 'Matemática', exact: true }).first().click();
     await p.getByRole('button', { name: 'Reais', exact: true }).click();
     await p.getByText(/210 questões/).waitFor();
@@ -80,30 +113,30 @@ try {
 
   let errada = '';
   await passo('prática: acerto e erro com correção imediata e caderno de erros', async () => {
-    await p.goto(BASE + '/questoes/PS2026-MA-27');
+    await p.goto(CMT + '/questoes/PS2026-MA-27');
     await p.locator('.alternativas').waitFor();
     await p.keyboard.press('5'); await p.keyboard.press('Enter');
     await p.getByText('Resposta correta!').waitFor();
-    await p.goto(BASE + '/questoes/PS2022-MA-18');
+    await p.goto(CMT + '/questoes/PS2022-MA-18');
     await p.locator('.alternativas').waitFor();
     await p.keyboard.press('1'); await p.keyboard.press('Enter');
     await p.getByText('Resposta incorreta.').waitFor();
     errada = 'PS2022-MA-18';
-    await p.goto(BASE + '/revisao');
+    await p.goto(CMT + '/revisao');
     await p.getByRole('button', { name: /No caderno \(1\)/ }).click();
     esperar(await p.getByText(/Frações/).first().isVisible(), 'questão errada não entrou no caderno');
   });
 
   await passo('favoritar e listar favoritas', async () => {
-    await p.goto(BASE + '/questoes/PS2019-LP-01-N1');
+    await p.goto(CMT + '/questoes/PS2019-LP-01-N1');
     await p.getByRole('button', { name: 'Favoritar' }).click();
     await p.getByText('Adicionada aos favoritos').waitFor();
-    await p.goto(BASE + '/favoritas');
+    await p.goto(CMT + '/favoritas');
     await p.getByText('PS2019-LP-01-N1').waitFor();
   });
 
   await passo('simulado: composição impossível é informada antes de criar', async () => {
-    await p.goto(BASE + '/simulados/novo');
+    await p.goto(CMT + '/simulados/novo');
     await p.getByRole('button', { name: 'Só reais' }).click();
     await p.getByRole('button', { name: '2013', exact: true }).click();
     await p.getByLabel('Questões de LP').fill('25');
@@ -113,7 +146,7 @@ try {
 
   let simId = '';
   await passo('simulado no formato oficial: criação com 15+15 reais', async () => {
-    await p.goto(BASE + '/simulados/novo');
+    await p.goto(CMT + '/simulados/novo');
     await p.getByRole('button', { name: /Prova no formato oficial/ }).click();
     await p.getByText('Composição possível.').waitFor();
     await p.getByRole('button', { name: /Começar simulado/ }).click();
@@ -173,7 +206,7 @@ try {
   });
 
   await passo('modo estudo com correção imediata', async () => {
-    await p.goto(BASE + '/simulados/novo');
+    await p.goto(CMT + '/simulados/novo');
     await p.getByRole('button', { name: /Treino rápido/ }).click();
     await p.getByText('Composição possível.').waitFor();
     await p.getByRole('button', { name: /Começar simulado/ }).click();
@@ -189,7 +222,7 @@ try {
   });
 
   await passo('biblioteca: listar, visualizar e baixar arquivos', async () => {
-    await p.goto(BASE + '/biblioteca');
+    await p.goto(CMT + '/biblioteca');
     await p.getByText('Provas por ano').waitFor();
     const r = await p.request.get(BASE + '/arquivos/provas/Prova_6ano_PS2019.pdf');
     esperar(r.status() === 200 && (r.headers()['content-type'] ?? '').includes('pdf'), 'download da prova falhou');
@@ -202,7 +235,7 @@ try {
   });
 
   await passo('desempenho reflete as respostas registradas', async () => {
-    await p.goto(BASE + '/desempenho');
+    await p.goto(CMT + '/desempenho');
     await p.getByText('Aproveitamento geral').waitFor();
     const e = await api(p, 'GET', '/api/estatisticas');
     esperar(e.tentativas >= 32, `tentativas ${e.tentativas}`);
@@ -220,7 +253,7 @@ try {
   await passo('tema escuro e celular sem rolagem horizontal', async () => {
     const m = await ctx.newPage();
     await m.setViewportSize({ width: 390, height: 844 });
-    for (const rota of ['/', '/questoes', '/simulados/novo', '/biblioteca', '/desempenho', `/simulados/${simId}`]) {
+    for (const rota of ['/', '/cursos/enem', '/conta', '/cursos/cmt-6ano', '/cursos/cmt-6ano/questoes', '/cursos/cmt-6ano/simulados/novo', '/cursos/cmt-6ano/biblioteca', '/cursos/cmt-6ano/desempenho', `/cursos/cmt-6ano/simulados/${simId}`]) {
       await m.goto(BASE + rota);
       await m.waitForTimeout(700);
       const larg = await m.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -231,7 +264,7 @@ try {
     await m.waitForURL(/biblioteca/);
     await m.screenshot({ path: path.join(capturas, '05-celular.png') });
     await m.emulateMedia({ colorScheme: 'dark' });
-    await m.goto(BASE + '/');
+    await m.goto(CMT + '/');
     esperar(await m.evaluate(() => document.documentElement.dataset.tema) === 'escuro', 'tema escuro automático não aplicado');
     await m.locator('.heroi').waitFor(); await m.waitForTimeout(900);
     await m.screenshot({ path: path.join(capturas, '06-escuro.png') });
@@ -261,7 +294,7 @@ try {
     esperar(proprio.status === 200, `leitura dos próprios dados retornou ${proprio.status}`);
     const forjada = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/usuarios/${b.localId}/respostas`, { method: 'POST', headers: { Authorization: `Bearer ${b.idToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { q: { stringValue: 'X' }, c: { integerValue: '7' } } }) });
     esperar(forjada.status === 403, `gravação fora do formato retornou ${forjada.status}`);
-    await p2.goto(BASE + '/configuracoes');
+    await p2.goto(BASE + '/conta');
     await p2.getByRole('button', { name: /Excluir minha conta/ }).click();
     await p2.getByLabel('Senha para confirmar').fill(SENHA);
     await p2.getByRole('button', { name: 'Excluir tudo' }).click();
@@ -270,7 +303,7 @@ try {
   });
 
   await passo('excluir conta apaga os dados e o acesso', async () => {
-    await p.goto(BASE + '/configuracoes');
+    await p.goto(CMT + '/configuracoes');
     await p.getByRole('button', { name: /Excluir minha conta/ }).click();
     await p.getByLabel('Senha para confirmar').fill(SENHA);
     await p.getByRole('button', { name: 'Excluir tudo' }).click();

@@ -1,7 +1,8 @@
 // Tipos compartilhados entre servidor, cliente e testes.
 
 export type Origem = 'real' | 'inedita';
-export type Disciplina = 'LP' | 'MA';
+/** Código da disciplina dentro do curso (ex.: LP, MA no CMT). Cada curso define os seus. */
+export type Disciplina = string;
 export type Tipo = 'me' | 'ce' | 'red';
 export type Status = 'ok' | 'anulada' | 'defeituosa' | 'indeterminada' | 'discursiva';
 export type Dificuldade = 'Fácil' | 'Médio' | 'Difícil';
@@ -62,6 +63,7 @@ export interface Correcao {
 }
 
 export const DISCIPLINAS: Record<Disciplina, string> = { LP: 'Português', MA: 'Matemática' };
+export const nomeDisciplina = (d: Disciplina) => DISCIPLINAS[d] ?? d;
 export const DIFICULDADES: Dificuldade[] = ['Fácil', 'Médio', 'Difícil'];
 
 /** Uma questão só entra em simulados e estatísticas se tiver gabarito válido e for respondível pelo próprio banco. */
