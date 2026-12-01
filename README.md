@@ -22,12 +22,12 @@ O catálogo reúne **25 cursos em 9 áreas**:
 - Cursos técnicos
 - ENEM e vestibulares
 
-Hoje **dois cursos estão completos**: o do Colégio Militar Tiradentes (6º ano) e o da SEEDF (Professor de Educação Básica e Pedagogo), descritos abaixo. Os demais já têm página, identidade visual e a estrutura do ambiente pronta, e serão integrados aos poucos, com o mesmo padrão de revisão de conteúdo.
+Hoje **três cursos estão completos**: o do Colégio Militar Tiradentes (6º ano), o da SEEDF (Professor de Educação Básica e Pedagogo) e o da PRF (Agente Administrativo), descritos abaixo. Os demais já têm página, identidade visual e a estrutura do ambiente pronta, e serão integrados aos poucos, com o mesmo padrão de revisão de conteúdo.
 
 | | |
 |---|---|
 | **25 cursos** | catálogo com busca, filtro por área e página própria para cada curso |
-| **2 cursos completos** | Colégio Militar Tiradentes · 6º ano: 1.260 questões, 14 provas oficiais, 99 arquivos<br>SEEDF · Professor e Pedagogo: 1.980 itens de certo ou errado, 6 provas oficiais, 21 arquivos |
+| **3 cursos completos** | Colégio Militar Tiradentes · 6º ano: 1.260 questões, 14 provas oficiais, 99 arquivos<br>SEEDF · Professor e Pedagogo: 1.980 itens de certo ou errado, 6 provas oficiais, 21 arquivos<br>PRF · Agente Administrativo: 720 questões (múltipla escolha e certo ou errado), 3 provas oficiais, 9 arquivos |
 | **Custo zero** | GitHub Pages, Firebase Authentication e Cloud Firestore (plano gratuito) |
 
 ## O catálogo
@@ -36,6 +36,16 @@ Hoje **dois cursos estão completos**: o do Colégio Militar Tiradentes (6º ano
 - **Identidade por curso.** Cada curso define só uma cor e um ícone. A plataforma gera a capa (gradiente, padrão gráfico da área e textura), os destaques e os selos.
 - **Ambiente de cada curso.** Fica em `/cursos/<curso>`. Os cursos em preparação mostram os módulos que terão (questões, simulados, materiais, caderno de erros e desempenho), sem conteúdo provisório.
 - **Navegação contínua.** Na transição entre o catálogo e o curso, a capa do card vira a capa da página do curso (View Transitions API). Uma seção de vistos recentemente ajuda a voltar ao que se estava estudando.
+
+## Curso disponível: PRF · Agente Administrativo
+
+Preparação para o concurso de **Agente Administrativo da Polícia Rodoviária Federal** (nível médio). Os dois últimos concursos tiveram bancas e formatos diferentes, e o curso traz os dois.
+
+- **240 questões oficiais** de 3 provas: Cespe/UnB 2012 (120 itens de certo ou errado) e Funcab 2014 (60 questões de múltipla escolha, na aplicação de 25/05 e na reaplicação de 22/06). Gabaritos oficiais definitivos; o item 57 de 2012, anulado, fica para consulta.
+- **480 questões inéditas:** duas por questão oficial, no formato e estilo da banca que a aplicou (certo/errado ou cinco alternativas), cada uma com resolução comentada.
+- **Simulados nos dois formatos:** Funcab, com 60 questões e **pontuação por pesos** (Português 2, Ética e Raciocínio lógico 1, demais 1,5; mínimo de 30% dos 90 pontos), e Cespe, com 120 itens (50 + 70), **nota líquida** e os mínimos do Edital n.º 1/2012.
+- **Página "O que cai":** estrutura das duas provas, critérios de correção, conteúdo programático, o que mudou na legislação (Lei n.º 14.133/2021, Lei n.º 14.230/2021, Manual de Redação de 2018, EC n.º 104/2019) e os assuntos mais cobrados, calculados a partir do banco.
+- **Biblioteca:** provas, gabaritos oficiais e os editais de 2012 e 2014. 53 questões trazem nota de atualização legal.
 
 ## Curso disponível: SEEDF · Professor de Educação Básica e Pedagogo
 
@@ -120,7 +130,8 @@ web/src/
  ├─ cursos/
  │   ├─ comum/               moldura e páginas de estudo compartilhadas (AmbienteCurso)
  │   ├─ cmt-6ano/            configuração do curso do CMT
- │   └─ seedf-pedagogia/     configuração do curso SEEDF e página "O que cai"
+ │   ├─ seedf-pedagogia/     configuração do curso SEEDF e página "O que cai"
+ │   └─ prf-agente-administrativo/  configuração do curso PRF e página "O que cai"
  ├─ components/              componentes reutilizáveis (questão, gráficos, folhas, toasts)
  └─ backend.ts               Firebase Authentication + Cloud Firestore (cache offline)
 web/public/                  conteúdo estático dos cursos (questões em JSON, figuras, PDFs)

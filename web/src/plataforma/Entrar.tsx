@@ -38,10 +38,10 @@ export default function Entrar() {
         <div>
           <span className="sobretitulo">Concursos · exames de admissão · formação</span>
           <h1>Um lugar para estudar <em>tudo o que importa.</em></h1>
-          <p className="lead">Cursos organizados por área, cada um com banco de questões, simulados, materiais e acompanhamento do seu desempenho. Já completos: Colégio Militar Tiradentes (1.260 questões) e SEEDF · Professor e Pedagogo (1.980 questões).</p>
+          <p className="lead">Cursos organizados por área, cada um com banco de questões, simulados, materiais e acompanhamento do seu desempenho. Já completos: Colégio Militar Tiradentes (1.260 questões), SEEDF · Professor e Pedagogo (1.980 questões) e PRF · Agente Administrativo (720 questões).</p>
         </div>
         <div className="entrada-numeros">
-          {[[String(CURSOS.length), 'cursos no catálogo'], [String(CATEGORIAS.length), 'áreas de estudo'], [String(CURSOS.filter(disponivel).length), CURSOS.filter(disponivel).length === 1 ? 'curso completo' : 'cursos completos'], ['3.240', 'questões publicadas']].map(([n, r]) => <div key={r}><div className="numero">{n}</div><div className="mini">{r}</div></div>)}
+          {[[String(CURSOS.length), 'cursos no catálogo'], [String(CATEGORIAS.length), 'áreas de estudo'], [String(CURSOS.filter(disponivel).length), CURSOS.filter(disponivel).length === 1 ? 'curso completo' : 'cursos completos'], ['3.960', 'questões publicadas']].map(([n, r]) => <div key={r}><div className="numero">{n}</div><div className="mini">{r}</div></div>)}
         </div>
       </section>
       <section className="entrada-form">

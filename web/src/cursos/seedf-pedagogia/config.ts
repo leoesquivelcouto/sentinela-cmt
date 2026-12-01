@@ -32,6 +32,11 @@ export const CONFIG_SEEDF: ConfigCurso = {
   progresso: 'curso',
   areas: AREAS,
   notaLiquida: true,
+  minimoTotal: 34,
+  textoMinimos: {
+    completo: 'Mínimos do Edital n.º 31/2022: 10 pontos em básicos, 8 em complementares, 12 em específicos e 34 no total.',
+    parcial: 'Para comparar com os mínimos do edital, faça o simulado no formato oficial (120 itens: 40 + 30 + 50).',
+  },
   prioridade: [...AREAS.map(a => a.id), 'LP', 'TEC', 'ADM', 'DF', 'LEG', 'PED', 'ATV', 'OE'],
   porMateriaInicial: { LP: 4, LEG: 6, PED: 10 },
   rotuloOrdemAgrupada: 'Básicos, complementares e específicos',

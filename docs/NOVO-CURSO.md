@@ -41,7 +41,7 @@ As telas de estudo são compartilhadas por todos os cursos e ficam em `web/src/c
 - **`Layout.tsx`** é a moldura do curso.
 - **`paginas/`** reúne as telas (painel, banco, simulados, revisão, desempenho, biblioteca).
 
-Um módulo só precisa de uma **configuração** (`ConfigCurso`, em `web/src/plataforma/configCurso.tsx`): disciplinas, pastas de dados, modelos de simulado, áreas da prova, correção com nota líquida e páginas extras. Exemplos: `cmt-6ano/CursoCMT.tsx` e `seedf-pedagogia/config.ts` (este com a página extra "O que cai"). Os códigos de disciplina também entram em `DISCIPLINAS`, em `shared/types.ts`.
+Um módulo só precisa de uma **configuração** (`ConfigCurso`, em `web/src/plataforma/configCurso.tsx`): disciplinas, pastas de dados, modelos de simulado, áreas da prova, correção com nota líquida (itens de certo ou errado, com `minimoTotal` e `textoMinimos`), pontuação com pesos por disciplina (`pesos`, para múltipla escolha) e páginas extras. Exemplos: `cmt-6ano/CursoCMT.tsx`, `seedf-pedagogia/config.ts` e `prf-agente-administrativo/config.ts` (este com os dois formatos de prova e modelos de simulado que filtram por `tipos`). Os códigos de disciplina também entram em `DISCIPLINAS`, em `shared/types.ts`.
 
 As páginas de um curso escrevem caminhos como se o curso fosse um site independente (`/questoes`, `/simulados/novo`). Para isso, importam `Link`, `NavLink`, `Navigate` e `useNavigate` de `web/src/plataforma/navegacao.tsx`, e `BaseCurso` acrescenta `/cursos/<slug>` a esses caminhos. Para sair do curso (catálogo, conta), use `LinkPlataforma`.
 

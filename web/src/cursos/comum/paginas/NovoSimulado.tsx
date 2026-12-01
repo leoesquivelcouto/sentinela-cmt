@@ -24,13 +24,13 @@ interface Estado {
   titulo: string; origem: 'todas' | 'real' | 'inedita' | 'mix'; propReal: number; total: number; dist: Dist;
   disciplinas: Disciplina[]; porMateria: Record<string, number>; porAssunto: Record<string, number>; porArea: Record<string, number>;
   anos: number[]; dificuldades: string[]; distDificuldade: boolean; porDificuldade: Record<string, number>;
-  situacao: Situacao[]; incluirDependentes: boolean;
+  situacao: Situacao[]; incluirDependentes: boolean; tipos: ('me' | 'ce')[];
   modo: string; cronometro: boolean; limite: number | null; permitirPausa: boolean; ordem: 'agrupada' | 'aleatoria' | 'prova';
 }
 
 const inicialBase: Omit<Estado, 'disciplinas' | 'porMateria'> = {
   titulo: 'Meu simulado', origem: 'todas', propReal: 50, total: 20, dist: 'materia', porAssunto: {}, porArea: {},
-  anos: [], dificuldades: [], distDificuldade: false, porDificuldade: { 'Fácil': 6, 'Médio': 8, 'Difícil': 6 }, situacao: [], incluirDependentes: true,
+  anos: [], dificuldades: [], distDificuldade: false, porDificuldade: { 'Fácil': 6, 'Médio': 8, 'Difícil': 6 }, situacao: [], incluirDependentes: true, tipos: [],
   modo: 'prova', cronometro: true, limite: null, permitirPausa: true, ordem: 'agrupada',
 };
 
@@ -57,6 +57,7 @@ export default function NovoSimulado() {
   const [pdf, setPdf] = useState<string[] | null>(null);
   const [modeloNome, setModeloNome] = useState<string | null>(null);
   const op = useMemo(() => opcoesDe(questoes), [questoes]);
+  const temDoisTipos = useMemo(() => questoes.some(q => q.tipo === 'me') && questoes.some(q => q.tipo === 'ce'), [questoes]);
   const set = (p: Partial<Estado>) => setS(x => ({ ...x, ...p }));
 
   useEffect(() => {
@@ -74,6 +75,7 @@ export default function NovoSimulado() {
       disciplinas: s.dist === 'materia' ? (Object.entries(s.porMateria).filter(([, n]) => n > 0).map(([k]) => k) as any) : s.disciplinas,
       anos: s.anos.length ? s.anos : undefined, dificuldades: !s.distDificuldade && s.dificuldades.length ? (s.dificuldades as any) : undefined,
       situacao: s.situacao.length ? s.situacao : undefined, incluirDependentes: s.incluirDependentes ? undefined : false,
+      tipos: s.tipos.length ? s.tipos : undefined,
     };
     const cotas: ConfigSimulado['cotas'] = {};
     if (s.dist === 'materia') cotas.disciplina = Object.fromEntries(Object.entries(s.porMateria).filter(([, n]) => n > 0));
@@ -200,6 +202,12 @@ export default function NovoSimulado() {
                     </div>
                     {s.distDificuldade && <div className="linha" style={{ marginTop: 10 }}>{DIFICULDADES.map(d => <span key={d} className="linha" style={{ gap: 6 }}><Num v={s.porDificuldade[d] ?? 0} set={n => set({ porDificuldade: { ...s.porDificuldade, [d]: n } })} rotulo={`Questões ${d}`} />{d}</span>)}<span className="pequeno">= {somaDif} {somaDif !== total && <span style={{ color: 'var(--erro)' }}>(precisa somar {total})</span>}</span></div>}
                   </div>
+                  {temDoisTipos && <div><span className="rotulo">Formato da questão</span>
+                    <div className="chips" style={{ marginTop: 6 }}>
+                      <button className="chip" aria-pressed={!s.tipos.length} onClick={() => set({ tipos: [] })}>Todos</button>
+                      <button className="chip" aria-pressed={s.tipos.length === 1 && s.tipos[0] === 'me'} onClick={() => set({ tipos: ['me'] })}>Múltipla escolha</button>
+                      <button className="chip" aria-pressed={s.tipos.length === 1 && s.tipos[0] === 'ce'} onClick={() => set({ tipos: ['ce'] })}>Certo ou errado</button>
+                    </div></div>}
                   <div><span className="rotulo">Situação (vazio = todas)</span>
                     <div className="chips" style={{ marginTop: 6 }}>{([['nao_respondidas', 'Ainda não respondidas'], ['respondidas', 'Já respondidas'], ['acertadas', 'Acertadas antes'], ['erradas', 'Erradas antes'], ['favoritas', 'Favoritas']] as const).map(([v, r]) => <button key={v} className="chip" aria-pressed={s.situacao.includes(v)} onClick={() => set({ situacao: s.situacao.includes(v) ? s.situacao.filter(x => x !== v) : [...s.situacao, v] })}>{r}</button>)}</div></div>
                   <label className="linha pequeno" style={{ gap: 8 }}><input type="checkbox" checked={s.incluirDependentes} onChange={e => set({ incluirDependentes: e.target.checked })} />Incluir questões que exigem consultar a prova original</label>

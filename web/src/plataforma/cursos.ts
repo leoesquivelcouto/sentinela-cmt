@@ -8,7 +8,7 @@
 // carregado sob demanda e monta o ambiente completo do curso.
 import type { ComponentType } from 'react';
 import {
-  Apple, Atom, BadgeCheck, Banknote, BookOpenCheck, Briefcase, Building2, Code, Flame, Gavel, GraduationCap, HardHat, HeartPulse,
+  Apple, Atom, BadgeCheck, Banknote, BookOpenCheck, FileStack, Briefcase, Building2, Code, Flame, Gavel, GraduationCap, HardHat, HeartPulse,
   Landmark, Laptop, Library, type LucideIcon, Medal, Monitor, PenLine, Scale, School, Shield, ShieldCheck, Siren, Users,
 } from 'lucide-react';
 
@@ -69,6 +69,13 @@ export const CURSOS: Curso[] = [
   { slug: 'prf', titulo: 'Polícia Rodoviária Federal', subtitulo: 'Policial Rodoviário Federal', categoria: 'seguranca', icone: Shield, matiz: 210, descricao: 'Preparação para o concurso de Policial Rodoviário Federal.', termos: ['prf', 'federal'] },
   { slug: 'bombeiros', titulo: 'Corpo de Bombeiros Militar', subtitulo: 'Soldado combatente', categoria: 'seguranca', icone: Flame, matiz: 12, descricao: 'Preparação para os concursos dos corpos de bombeiros militares.', termos: ['cbm', 'bombeiro'] },
 
+  {
+    slug: 'prf-agente-administrativo', titulo: 'PRF · Agente Administrativo', subtitulo: 'Polícia Rodoviária Federal · nível médio', categoria: 'concursos', icone: FileStack, matiz: 205,
+    descricao: 'Provas de Agente Administrativo da PRF (Cespe 2012 e Funcab 2014) com gabarito oficial, duas questões inéditas por questão, simulados nos dois formatos e o mapa do que cai.',
+    termos: ['prf', 'polícia rodoviária federal', 'agente administrativo', 'administrativo', 'nível médio', 'funcab', 'cespe', 'cebraspe', 'múltipla escolha', 'certo ou errado', 'arquivologia', 'ética', 'raciocínio lógico'],
+    numeros: [{ valor: '720', rotulo: 'questões' }, { valor: '3', rotulo: 'provas oficiais' }, { valor: '9', rotulo: 'arquivos' }],
+    modulo: () => import('../cursos/prf-agente-administrativo/CursoPRF.tsx'),
+  },
   { slug: 'tribunais', titulo: 'Tribunais · Técnico Judiciário', subtitulo: 'Área administrativa', categoria: 'concursos', icone: Landmark, matiz: 280, descricao: 'Preparação para os cargos de técnico judiciário dos tribunais.', termos: ['trt', 'tre', 'tjdft', 'judiciário'] },
   { slug: 'inss', titulo: 'INSS · Técnico do Seguro Social', subtitulo: 'Nível médio', categoria: 'concursos', icone: Building2, matiz: 160, descricao: 'Preparação para o cargo de Técnico do Seguro Social do INSS.', termos: ['previdência', 'seguro social'] },
   { slug: 'bancos-publicos', titulo: 'Bancos públicos · Escriturário', subtitulo: 'Banco do Brasil e Caixa', categoria: 'concursos', icone: Banknote, matiz: 130, descricao: 'Preparação para os cargos de escriturário e técnico bancário dos bancos públicos.', termos: ['banco do brasil', 'caixa', 'bancário'] },

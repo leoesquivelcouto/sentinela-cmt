@@ -40,8 +40,14 @@ export interface ConfigCurso {
   prioridade?: string[];
   /** Áreas de conhecimento da prova (subassunto das questões), com número de itens e nota mínima. */
   areas?: Area[];
-  /** Correção no estilo Cebraspe/Quadrix: cada item errado anula um certo. */
+  /** Correção no estilo Cebraspe/Quadrix: cada item errado anula um certo (vale para os itens de certo ou errado). */
   notaLiquida?: boolean;
+  /** Nota líquida mínima no total da prova completa, quando o edital a exige. */
+  minimoTotal?: number;
+  /** Explicação dos mínimos do edital e do formato que permite compará-los. */
+  textoMinimos?: { completo: string; parcial: string };
+  /** Pontuação ponderada das questões de múltipla escolha (peso por disciplina), como no edital da Funcab. */
+  pesos?: { porDisciplina: Record<string, number>; minimoPercentual: number; descricao: string; totalOficial: number };
   /** Texto do atalho da biblioteca no painel. */
   resumoBiblioteca: string;
   /** Páginas extras do curso, exibidas na navegação. */

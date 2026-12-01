@@ -11,7 +11,7 @@ import { PdfDialog } from '../../../components/PdfDialog.tsx';
 import { corrigir, respostaCompleta } from '../../../../../shared/grading.ts';
 import type { Resposta } from '../../../../../shared/types.ts';
 import { NOME_MODO } from '../../../util.ts';
-import { useCurso, type Area } from '../../../plataforma/configCurso.tsx';
+import { useCurso, type Area, type ConfigCurso } from '../../../plataforma/configCurso.tsx';
 import type { Correcao, Questao } from '../../../../../shared/types.ts';
 
 /** Nota no estilo Cebraspe/Quadrix: certo soma, errado desconta, em branco vale zero (por item). */
@@ -22,12 +22,32 @@ function notaLiquida(qs: Questao[], corr: Record<string, Correcao>) {
   return { certos, errados, brancos: itens - certos - errados, itens, nota: certos - errados };
 }
 
-function NotaLiquida({ qs, corr, areas }: { qs: Questao[]; corr: Record<string, Correcao>; areas?: Area[] }) {
+/** Pontuação ponderada (peso por disciplina) das questões de múltipla escolha, com o mínimo percentual do edital. */
+function PontuacaoPonderada({ qs, corr, pesos }: { qs: Questao[]; corr: Record<string, Correcao>; pesos: NonNullable<ConfigCurso['pesos']> }) {
+  const peso = (q: Questao) => pesos.porDisciplina[q.disciplina] ?? 1;
+  const max = qs.reduce((s, q) => s + peso(q), 0);
+  const obtido = qs.reduce((s, q) => s + (corr[q.id].correta ? peso(q) : 0), 0);
+  const p = max ? obtido / max : 0;
+  const ok = p >= pesos.minimoPercentual;
+  const fmt = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  return (
+    <section className="cartao pad" style={{ marginTop: 16 }}>
+      <div className="cartao-titulo"><h3>Pontuação ponderada</h3><span className="mini suave">{pesos.descricao}</span></div>
+      <div className="linha" style={{ gap: 28, alignItems: 'baseline' }}>
+        <div><div className="numero" style={{ fontSize: 34 }}>{fmt(obtido)}</div><div className="mini suave">de {fmt(max)} pontos possíveis{max !== pesos.totalOficial ? ` (a prova completa vale ${pesos.totalOficial})` : ''}</div></div>
+        <div className="pequeno">{pct(p)} dos pontos</div>
+        <span className={`etiqueta ${ok ? 'ok' : ''}`}>{ok ? `Acima do mínimo de ${pct(pesos.minimoPercentual)}` : `Abaixo do mínimo de ${pct(pesos.minimoPercentual)}`}</span>
+      </div>
+    </section>
+  );
+}
+
+function NotaLiquida({ qs, corr, areas, minimoTotalProva, texto }: { qs: Questao[]; corr: Record<string, Correcao>; areas?: Area[]; minimoTotalProva?: number; texto?: { completo: string; parcial: string } }) {
   const g = notaLiquida(qs, corr);
   const porArea = (areas ?? []).map(a => ({ a, ...notaLiquida(qs.filter(q => q.subassunto === a.id), corr) })).filter(x => x.itens > 0);
   // a proporção do mínimo só é aplicada quando o simulado reproduz a área inteira da prova
   const completo = porArea.length === (areas?.length ?? 0) && porArea.every(x => x.itens === x.a.itens);
-  const minimoTotal = completo ? 34 : null;
+  const minimoTotal = completo ? (minimoTotalProva ?? 0) : null;
   return (
     <section className="cartao pad" style={{ marginTop: 16 }}>
       <div className="cartao-titulo"><h3>Nota líquida</h3><span className="mini suave">cada item errado anula um certo; em branco vale zero</span></div>
@@ -48,7 +68,7 @@ function NotaLiquida({ qs, corr, areas }: { qs: Questao[]; corr: Record<string, 
           </table>
         </div>
       )}
-      <p className="mini suave" style={{ margin: '10px 0 0' }}>{completo ? 'Mínimos do Edital n.º 31/2022: 10 pontos em básicos, 8 em complementares, 12 em específicos e 34 no total.' : 'Para comparar com os mínimos do edital, faça o simulado no formato oficial (120 itens: 40 + 30 + 50).'}</p>
+      {texto && <p className="mini suave" style={{ margin: '10px 0 0' }}>{completo ? texto.completo : texto.parcial}</p>}
     </section>
   );
 }
@@ -232,7 +252,7 @@ function Resolucao({ sim, aoFinalizar }: { sim: any; aoFinalizar: () => void }) 
         rodape={<><button className="btn btn-fantasma" onClick={() => setConfirmar(false)}>Continuar resolvendo</button><button className="btn btn-latao" disabled={finalizando} onClick={() => finalizar()}>{finalizando ? 'Enviando…' : 'Finalizar e ver resultado'}</button></>}>
         <div className="coluna">
           <p style={{ margin: 0 }}>Você respondeu <strong>{respondidas}</strong> de <strong>{qs.length}</strong> questões.</p>
-          {qs.length - respondidas > 0 && <div className={`feedback ${notaLiq ? 'neutro' : 'nok'}`} style={{ marginTop: 0 }}><div className="corpo pequeno">{notaLiq ? `${qs.length - respondidas} itens em branco valem zero (não descontam, como na prova).` : `${qs.length - respondidas} questões em branco contarão como erradas.`}</div></div>}
+          {qs.length - respondidas > 0 && <div className={`feedback ${notaLiq && qs.every(q => q.tipo === 'ce') ? 'neutro' : 'nok'}`} style={{ marginTop: 0 }}><div className="corpo pequeno">{notaLiq && qs.every(q => q.tipo === 'ce') ?`${qs.length - respondidas} itens em branco valem zero (não descontam, como na prova).` : `${qs.length - respondidas} questões em branco contarão como erradas.`}</div></div>}
           {incompletas > 0 && <div className="feedback neutro" style={{ marginTop: 0 }}><div className="corpo pequeno">{incompletas} questões de certo/errado têm itens sem resposta.</div></div>}
           {e.marcadas.length > 0 && <div className="pequeno">Marcadas para revisar: {e.marcadas.map(m => <button key={m} className="btn btn-fantasma btn-p" onClick={() => { setConfirmar(false); ir(ids.indexOf(m)); }}>{ids.indexOf(m) + 1}</button>)}</div>}
           <p className="mini suave" style={{ margin: 0 }}>Depois de finalizar, as respostas não podem ser alteradas.</p>
@@ -291,7 +311,8 @@ function Resultado({ sim }: { sim: any }) {
           <div><h4 style={{ fontFamily: 'var(--sans)', fontSize: 13, marginBottom: 10 }}>Por assunto</h4><BarrasH dados={assuntos.slice(0, 7)} /></div>
         </section>
       </div>
-      {cfg.notaLiquida && <NotaLiquida qs={qs} corr={corr} areas={cfg.areas} />}
+      {cfg.notaLiquida && qs.some(q => q.tipo === 'ce') && <NotaLiquida qs={qs.filter(q => q.tipo === 'ce')} corr={corr} areas={cfg.areas} minimoTotalProva={cfg.minimoTotal} texto={cfg.textoMinimos} />}
+      {cfg.pesos && qs.some(q => q.tipo === 'me') && <PontuacaoPonderada qs={qs.filter(q => q.tipo === 'me')} corr={corr} pesos={cfg.pesos} />}
       <section style={{ marginTop: 18 }}>
         <div className="linha entre" style={{ marginBottom: 10 }}>
           <h2>Revisão das questões</h2>

@@ -70,6 +70,9 @@ export const DISCIPLINAS: Record<Disciplina, string> = {
   // SEEDF · Professor e Pedagogo
   TEC: 'Tecnologia e informática', ADM: 'Direito Administrativo', DF: 'Conhecimentos do DF', LEG: 'Legislação educacional',
   PED: 'Temas pedagógicos', ATV: 'Anos iniciais e inclusão', OE: 'Orientação educacional',
+  // PRF · Agente Administrativo
+  ETI: 'Ética e conduta pública', RL: 'Raciocínio lógico', MAT: 'Matemática (2012)', EST: 'Estatística (2012)', INF: 'Informática',
+  LPRF: 'Legislação relativa à PRF', DCO: 'Direito Constitucional', DAD: 'Direito Administrativo', ADMG: 'Administração', ARQ: 'Arquivologia',
 };
 export const nomeDisciplina = (d: Disciplina) => DISCIPLINAS[d] ?? d;
 export const DIFICULDADES: Dificuldade[] = ['Fácil', 'Médio', 'Difícil'];
