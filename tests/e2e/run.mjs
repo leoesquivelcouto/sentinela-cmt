@@ -338,7 +338,8 @@ try {
     esperar(await p.locator('.alt').count() === 5, 'questão da Funcab sem 5 alternativas');
     const img = p.locator('img[src*="prf-agente-administrativo"]').first();
     await img.waitFor();
-    esperar(await img.evaluate(i => i.complete && i.naturalWidth > 0), 'figura da questão não carregou');
+    const carregou = await img.evaluate(i => i.complete && i.naturalWidth > 0 ? true : new Promise(ok => { i.addEventListener('load', () => ok(i.naturalWidth > 0)); i.addEventListener('error', () => ok(false)); setTimeout(() => ok(false), 15000); }));
+    esperar(carregou, 'figura da questão não carregou');
     await p.locator('.alt').first().click();
     await p.getByRole('button', { name: /Responder/ }).first().click();
     await p.locator('.feedback').first().waitFor();
