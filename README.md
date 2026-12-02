@@ -96,6 +96,7 @@ Preparação para o **Exame Intelectual do 6º ano do Colégio Militar Tiradente
 - modo prova (gabarito só no fim) e três modos de estudo com correção imediata;
 - cronômetro com limite, pausa e salvamento automático;
 - mapa de questões, marcação para revisar, modo foco e atalhos de teclado.
+- **anotações sobre a questão** (chave "Anotar" no simulado): marca-texto em 5 cores e sublinhado que grudam no texto, caneta com pressão (Apple Pencil, S Pen), formas que se ajeitam sozinhas (segurar no fim do traço vira linha, círculo ou retângulo), balões de nota, borracha e desfazer. Toque ou clique simples continua respondendo; com caneta, só ela escreve e o dedo rola a página. As anotações ficam salvas no aparelho, por questão e por simulado (`web/src/components/anotacoes/`).
 
 **Outros recursos:**
 - **Resultado:** aproveitamento por matéria, origem e assunto, tempo por questão e revisão comentada de cada item.

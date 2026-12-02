@@ -2,13 +2,14 @@ import { semMarcas } from '../../../../../shared/marcas.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Link, useNavigate } from '../../../plataforma/navegacao.tsx';
-import { ArrowLeft, ArrowRight, Bookmark, CheckCircle2, ClipboardX, CloudOff, Cloud, Download, Expand, Flag, Grid3x3, Pause, Play, RotateCw, Shrink, Timer } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, CheckCircle2, ClipboardX, CloudOff, Cloud, Download, Expand, Flag, Grid3x3, Highlighter, Pause, Play, RotateCw, Shrink, Timer } from 'lucide-react';
 import { useApp } from '../../../store.tsx';
 import { get, post, put } from '../../../api.ts';
 import { QuestaoView, type ModoExibicao } from '../../../components/Questao.tsx';
 import { Anel, BarrasH } from '../../../components/charts.tsx';
 import { Carregando, Modal, SeloOrigem, Vazio, duracao, pct, relogio, useClasseCorpo, useMovel } from '../../../components/ui.tsx';
 import { PdfDialog } from '../../../components/PdfDialog.tsx';
+import { AreaAnotavel, useAnotacoesLigadas } from '../../../components/anotacoes/AreaAnotavel.tsx';
 import { corrigir, respostaCompleta } from '../../../../../shared/grading.ts';
 import type { Resposta } from '../../../../../shared/types.ts';
 import { NOME_MODO } from '../../../util.ts';
@@ -102,6 +103,7 @@ function Resolucao({ sim, aoFinalizar }: { sim: any; aoFinalizar: () => void }) 
   const [finalizando, setFinalizando] = useState(false);
   const [foco, setFoco] = useState(false);
   const [folhaMapa, setFolhaMapa] = useState(false);
+  const [anotar, setAnotar] = useAnotacoesLigadas();
   const movel = useMovel();
   useClasseCorpo('com-acao-fixa', movel);
   useClasseCorpo('sem-tabbar', movel);
@@ -217,6 +219,9 @@ function Resolucao({ sim, aoFinalizar }: { sim: any; aoFinalizar: () => void }) 
           {movel && <Link to="/simulados" className="btn btn-fantasma btn-p" style={{ marginLeft: -8 }}><ArrowLeft size={15} />Sair</Link>}
           {movel && sim.cronometro && <button type="button" className={`relogio-chip ${restante != null && restante < 5 * 60000 ? 'alerta pulsar' : ''}`} onClick={() => setFolhaMapa(true)} aria-label="Tempo e mapa de questões"><Timer size={15} />{relogio(restante ?? e.decorridoMs)}</button>}
           <span className="estado-salvo" aria-live="polite">{salvo === 'ok' ? <><Cloud size={14} />Progresso salvo</> : salvo === 'salvando' ? 'Salvando…' : <><CloudOff size={14} color="var(--erro)" />Sem conexão — tentaremos de novo</>}</span>
+          <button type="button" role="switch" aria-checked={anotar} className="anot-chave" onClick={() => setAnotar(!anotar)} title={anotar ? 'Desligar as ferramentas de anotação' : 'Grifar, sublinhar, escrever e desenhar sobre a questão'} data-testid="chave-anotar">
+            <Highlighter size={16} /><span className="anot-chave-rot">Anotar</span><span className="anot-chave-trilho" aria-hidden><span /></span>
+          </button>
           <button className="btn btn-fantasma btn-icone" onClick={() => setFoco(f => !f)} title={foco ? 'Sair do modo foco' : 'Modo foco'} aria-label="Modo foco">{foco ? <Shrink size={17} /> : <Expand size={17} />}</button>
         </div>
       </div>
@@ -225,9 +230,11 @@ function Resolucao({ sim, aoFinalizar }: { sim: any; aoFinalizar: () => void }) 
           {e.pausado ? (
             <div className="cartao"><Vazio icone={<Pause />} titulo="Simulado pausado">O cronômetro está parado e as questões ficam ocultas até você voltar.<div style={{ marginTop: 14 }}><button className="btn btn-primario" onClick={() => atualizar(x => ({ ...x, pausado: false }))}><Play size={16} />Retomar</button></div></Vazio></div>
           ) : (
-            <QuestaoView key={q.id} q={q} textos={textos} modo={modoQ} numero={`${e.atual + 1}.`} resposta={e.respostas[q.id] ?? null} teclado
-              onResposta={travadaPorRevelacao ? undefined : r => atualizar(x => ({ ...x, respostas: { ...x.respostas, [q.id]: r } }))}
-              revelado={travadaPorRevelacao} onRevelar={() => atualizar(x => ({ ...x, reveladas: x.reveladas.includes(q.id) ? x.reveladas : [...x.reveladas, q.id] }))} />
+            <AreaAnotavel key={q.id} chave={`${sim.id}:${q.id}`} ativo={anotar}>
+              <QuestaoView q={q} textos={textos} modo={modoQ} numero={`${e.atual + 1}.`} resposta={e.respostas[q.id] ?? null} teclado
+                onResposta={travadaPorRevelacao ? undefined : r => atualizar(x => ({ ...x, respostas: { ...x.respostas, [q.id]: r } }))}
+                revelado={travadaPorRevelacao} onRevelar={() => atualizar(x => ({ ...x, reveladas: x.reveladas.includes(q.id) ? x.reveladas : [...x.reveladas, q.id] }))} />
+            </AreaAnotavel>
           )}
           {!movel && <div className="barra-resolver">
             <button className="btn btn-sec" disabled={e.atual === 0} onClick={() => ir(e.atual - 1)}><ArrowLeft size={16} />Anterior</button>

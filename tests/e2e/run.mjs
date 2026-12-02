@@ -164,10 +164,12 @@ try {
   });
 
   await passo('resolução: responder, marcar, salvar automaticamente e retomar após recarregar', async () => {
-    await p.locator('.alt').first().click();
+    // as questões do simulado são sorteadas: podem ser de múltipla escolha ou de certo/errado
+    const responder = async (i) => { await p.locator('.alt, .item-ce').first().waitFor(); if (await p.locator('.item-ce').count()) await p.locator('.item-ce .ce-btn').first().click(); else await p.locator('.alt').nth(i).click(); };
+    await responder(0);
     await p.getByRole('button', { name: /Marcar/ }).click();
     await p.getByRole('button', { name: /Próxima/ }).click();
-    await p.locator('.alt').nth(1).click();
+    await responder(1);
     await p.getByText(/2 de 30 respondidas/).waitFor();
     await p.getByText('Progresso salvo').waitFor({ timeout: 8000 });
     await p.waitForTimeout(1500);
@@ -181,9 +183,9 @@ try {
   await passo('pausar oculta a questão e retomar continua', async () => {
     await p.getByRole('button', { name: 'Pausar' }).click();
     await p.getByText('Simulado pausado').waitFor();
-    esperar(await p.locator('.alternativas').count() === 0, 'alternativas visíveis durante a pausa');
+    esperar(await p.locator('.alternativas, .itens-ce').count() === 0, 'questão visível durante a pausa');
     await p.getByRole('button', { name: 'Retomar' }).first().click();
-    await p.locator('.alternativas').waitFor();
+    await p.locator('.alternativas, .itens-ce').first().waitFor();
   });
 
   await passo('finalizar exige confirmação e apura o resultado', async () => {
@@ -492,6 +494,79 @@ try {
     await p.getByRole('button', { name: /Finalizar e ver resultado/ }).click();
     await p.getByRole('heading', { name: 'Nota líquida' }).waitFor();
     await p.getByText(/Mínimos do Edital n.º 1\/2005/).waitFor();
+  });
+
+  await passo('anotações no simulado: marca-texto, caneta, forma, balão, borracha, caneta com pressão e salvamento', async () => {
+    await p.goto(CLDF + '/simulados/novo');
+    await p.getByRole('button', { name: /Formato FCC · Agente/ }).click();
+    await p.getByText('Composição possível.').waitFor();
+    await p.getByRole('button', { name: /Começar simulado/ }).click();
+    await p.waitForURL(/\/simulados\/(?!novo)[\w-]+$/);
+    await p.getByText('0 de 70 respondidas').waitFor();
+    const tinta = () => p.evaluate(() => [...document.querySelectorAll('.anot-tinta path:not(.anot-vivo)')].filter(x => (x.getAttribute('d') || '').length > 20).length);
+    const folha = () => p.evaluate(() => { const k = Object.keys(localStorage).find(k => k.startsWith('sentinela:anot:') && k !== 'sentinela:anot:indice'); return k ? JSON.parse(localStorage.getItem(k)) : { itens: [] }; });
+    const chave = p.getByTestId('chave-anotar');
+    esperar(await chave.getAttribute('aria-checked') === 'false', 'anotações deveriam começar desligadas');
+    await chave.click();
+    await p.getByTestId('barra-anotacao').waitFor();
+    // marca-texto: arrastar grifa; clique simples continua respondendo
+    const par = p.locator('.anot-area .corpo-texto p, .anot-area .enunciado p').first();
+    await par.scrollIntoViewIfNeeded();
+    const b = await par.boundingBox();
+    await p.mouse.move(b.x + 3, b.y + 8); await p.mouse.down(); await p.mouse.move(b.x + Math.min(260, b.width - 10), b.y + 8, { steps: 10 }); await p.mouse.up();
+    await p.waitForFunction(() => document.querySelectorAll('.anot-marcas rect.anot-grifo:not(.previa)').length > 0);
+    await p.locator('.alt').first().click();
+    await p.getByText(/1 de 70 respondidas/).waitFor();
+    // caneta: rabisco e círculo segurado que vira elipse
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.getByRole('button', { name: 'Caneta' }).click();
+    const art = await p.locator('.anot-area .questao').boundingBox();
+    const cx = art.x + art.width - 160, cy = art.y + 330;
+    await p.mouse.move(cx - 60, cy); await p.mouse.down();
+    for (let i = 0; i <= 20; i++) await p.mouse.move(cx - 60 + i * 6, cy + Math.sin(i / 2) * 14);
+    await p.mouse.up();
+    await p.mouse.move(cx + 40, cy + 60); await p.mouse.down();
+    for (let i = 0; i <= 36; i++) { const a = (i / 36) * Math.PI * 2; await p.mouse.move(cx + Math.cos(a) * 40, cy + 60 + Math.sin(a) * 26); }
+    await p.waitForTimeout(800); await p.mouse.up();
+    await p.waitForTimeout(450);
+    esperar(await tinta() === 2 && (await folha()).itens.some(i => i.forma === 'elipse'), 'caneta ou reconhecimento de forma falhou');
+    // balão
+    await p.getByRole('button', { name: 'Balão' }).click();
+    const bp = await par.boundingBox();
+    await p.mouse.click(bp.x + 40, bp.y + bp.height / 2);
+    await p.locator('.anot-nota textarea').waitFor();
+    await p.keyboard.type('Revisar art. 37 da CF');
+    await p.mouse.click(art.x + art.width - 20, art.y + 160);
+    // borracha e desfazer (a questão não pode pular ao trocar de ferramenta)
+    await p.getByRole('button', { name: 'Borracha' }).click();
+    const art2 = await p.locator('.anot-area .questao').boundingBox();
+    esperar(Math.abs(art2.y - art.y) < 1, 'a questão se moveu ao trocar de ferramenta');
+    await p.mouse.move(cx - 50, cy - 25); await p.mouse.down(); await p.mouse.move(cx - 50, cy + 20, { steps: 10 }); await p.mouse.up();
+    esperar(await tinta() === 1, 'borracha não apagou o rabisco');
+    await p.getByRole('button', { name: 'Desfazer' }).click();
+    esperar(await tinta() === 2, 'desfazer não trouxe o rabisco');
+    // caneta de verdade (pressão) liga o modo "só caneta"
+    await p.getByRole('button', { name: 'Caneta' }).click();
+    const cdp = await ctx.newCDPSession(p);
+    const pen = (type, x, y, force = .6) => cdp.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'pen', force });
+    await pen('mousePressed', art.x + 80, art.y + 560);
+    for (let i = 1; i <= 15; i++) await pen('mouseMoved', art.x + 80 + i * 8, art.y + 560 + (i % 2) * 6, .2 + i / 25);
+    await pen('mouseReleased', art.x + 200, art.y + 560);
+    await p.getByText(/Caneta detectada/).waitFor();
+    await p.getByRole('button', { name: /Só caneta/ }).waitFor();
+    await p.waitForTimeout(450);
+    const f = await folha();
+    esperar(f.itens.some(i => i.tipo === 'traco' && i.pressao) && f.itens.some(i => i.tipo === 'nota' && i.texto === 'Revisar art. 37 da CF'), 'pressão da caneta ou texto do balão não gravados');
+    await p.screenshot({ path: path.join(capturas, '17-anotacoes.png') });
+    // tudo volta ao recarregar; a próxima questão começa limpa
+    await p.reload();
+    await p.getByTestId('barra-anotacao').waitFor();
+    await p.waitForTimeout(300);
+    esperar(await tinta() === 3 && await p.locator('.anot-nota').count() === 1, 'anotações não voltaram depois de recarregar');
+    await p.getByRole('button', { name: /Próxima/ }).click();
+    esperar(await tinta() === 0, 'anotações vazaram para a próxima questão');
+    await chave.click();
+    esperar(await p.getByTestId('barra-anotacao').count() === 0, 'a chave não desligou a barra');
   });
 
   await passo('CLDF: biblioteca com provas, gabaritos e editais', async () => {

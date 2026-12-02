@@ -1,0 +1,69 @@
+/* ───────── anotações sobre a questão (marca-texto, caneta, balões) ───────── */
+.anot-chave { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 8px 0 11px; border-radius: var(--raio-pill); border: 1px solid var(--linha-forte); background: var(--superficie); color: var(--tinta-2); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: var(--sombra-1); transition: border-color var(--dur-2), background var(--dur-2); }
+.anot-chave:hover { border-color: color-mix(in srgb, var(--tinta) 30%, var(--linha-forte)); color: var(--tinta); }
+.anot-chave-trilho { width: 32px; height: 19px; border-radius: 10px; background: var(--papel-2); border: 1px solid var(--linha-forte); position: relative; transition: background var(--dur-2); }
+.anot-chave-trilho span { position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--superficie); box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform var(--dur-2) var(--ease-mola); }
+.anot-chave[aria-checked="true"] { border-color: color-mix(in srgb, var(--latao) 60%, var(--linha-forte)); color: var(--tinta); background: var(--latao-claro); }
+.anot-chave[aria-checked="true"] svg { color: var(--latao-2); }
+.anot-chave[aria-checked="true"] .anot-chave-trilho { background: var(--latao-2); border-color: transparent; }
+.anot-chave[aria-checked="true"] .anot-chave-trilho span { transform: translateX(13px); }
+@media (max-width: 520px) { .anot-chave-rot { display: none; } }
+
+.anot-area { position: relative; }
+.anot-area.desenhando { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.anot-area.desenhando img { -webkit-user-drag: none; }
+.anot-area.toque-desenha { touch-action: none; }
+.anot-area.ferr-marca :not(button):not(textarea), .anot-area.ferr-sublinhar :not(button):not(textarea) { cursor: text; }
+.anot-area.ferr-caneta, .anot-area.ferr-caneta * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ccircle cx='6' cy='6' r='3' fill='%23284b80' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E") 6 6, crosshair; }
+.anot-area.ferr-borracha, .anot-area.ferr-borracha * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='10' fill='rgba(255,255,255,.6)' stroke='%23555' stroke-width='1.5'/%3E%3C/svg%3E") 12 12, cell; }
+.anot-area.ferr-nota :not(button):not(textarea) { cursor: copy; }
+.anot-area .anot-nota, .anot-area .anot-nota * { cursor: auto; }
+
+.anot-camada { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 2; }
+.anot-marcas { mix-blend-mode: multiply; }
+.anot-grifo { opacity: .5; }
+.anot-grifo.previa { opacity: .32; }
+.anot-tinta { z-index: 3; }
+:root[data-tema="escuro"] .anot-marcas { mix-blend-mode: screen; }
+:root[data-tema="escuro"] .anot-grifo { opacity: .55; }
+
+.anot-nota { position: absolute; z-index: 4; background: var(--nota); color: #1f2430; border-radius: 12px; box-shadow: 0 10px 26px -10px rgba(13, 23, 41, .45), 0 0 0 1px rgba(13, 23, 41, .08); animation: anot-surgir .22s var(--ease-mola); }
+.anot-nota::before { content: ''; position: absolute; top: -7px; left: var(--bico, 14px); width: 14px; height: 14px; background: var(--nota); transform: rotate(45deg); border-radius: 3px 0 0 0; box-shadow: -1px -1px 0 rgba(13, 23, 41, .08); }
+.anot-nota-cab { position: relative; display: flex; align-items: center; gap: 2px; padding: 4px 4px 0 10px; color: rgba(31, 36, 48, .5); cursor: grab !important; touch-action: none; }
+.anot-nota-cab .crescer { flex: 1; }
+.anot-nota-cab button { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: rgba(31, 36, 48, .65); cursor: pointer !important; }
+.anot-nota-cab button:hover { background: rgba(31, 36, 48, .08); color: #1f2430; }
+.anot-nota-cab .anot-nota-cor { width: 18px; height: 18px; border-radius: 50%; margin: 0 4px; box-shadow: 0 0 0 1.5px rgba(31, 36, 48, .3); }
+.anot-nota textarea { display: block; width: 100%; min-height: 44px; resize: none; border: 0; outline: none; background: transparent; color: inherit; font: inherit; font-size: 14.5px; line-height: 1.45; padding: 2px 12px 10px; overflow: hidden; }
+.anot-nota textarea::placeholder { color: rgba(31, 36, 48, .45); }
+.anot-nota.recolhida { width: 28px; height: 28px; border-radius: 50% 50% 50% 4px; display: grid; place-items: center; color: #1f2430; cursor: pointer !important; touch-action: none; }
+.anot-nota.recolhida::before { display: none; }
+@keyframes anot-surgir { from { opacity: 0; transform: translateY(-4px) scale(.96); } }
+
+.anot-barra { container-type: inline-size; position: sticky; top: calc(var(--topo-h) + 8px); z-index: 20; margin-bottom: 10px; border-radius: 16px; background: color-mix(in srgb, var(--superficie) 92%, transparent); backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5); border: 1px solid var(--linha); box-shadow: var(--sombra-2); animation: anot-surgir .22s var(--ease-mola); }
+.modo-foco .anot-barra { top: 8px; }
+.anot-linha { display: flex; align-items: center; gap: 5px; padding: 5px 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.anot-linha::-webkit-scrollbar { display: none; }
+.anot-grupo { display: flex; align-items: center; gap: 2px; padding-right: 6px; border-right: 1px solid var(--linha); flex: none; }
+.anot-ferr { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 40px; padding: 0 10px; border: 0; border-radius: 11px; background: transparent; color: var(--tinta-2); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; flex: none; transition: background var(--dur-2), color var(--dur-2); }
+.anot-ferr:hover:not(:disabled) { background: color-mix(in srgb, var(--tinta) 6%, transparent); color: var(--tinta); }
+.anot-ferr:disabled { opacity: .35; cursor: default; }
+.anot-ferr[aria-pressed="true"] { background: var(--naval-claro); color: var(--naval); }
+.anot-ferr::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 5px; height: 3px; border-radius: 2px; background: var(--sub, transparent); opacity: .9; }
+.anot-ferr[aria-pressed="true"]::after { left: 10px; width: 18px; right: auto; }
+.anot-rot { display: none; }
+.anot-ferr[aria-pressed="true"] .anot-rot { display: inline; }
+.anot-cores { gap: 4px; }
+.anot-cor { width: 27px; height: 27px; border-radius: 50%; border: 0; padding: 0; background: var(--c); cursor: pointer; flex: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); transition: transform var(--dur-2) var(--ease-mola); }
+.anot-cor[aria-checked="true"] { box-shadow: 0 0 0 2px var(--superficie), 0 0 0 4px var(--c); transform: scale(.86); }
+.anot-cor.auto { background: var(--tinta); --c: var(--tinta); }
+.anot-esp { display: grid; place-items: center; width: 30px; height: 34px; border: 0; border-radius: 9px; background: transparent; cursor: pointer; flex: none; }
+.anot-esp span { border-radius: 50%; }
+.anot-esp[aria-checked="true"] { background: var(--naval-claro); }
+.anot-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border-radius: var(--raio-pill); border: 1px solid var(--linha-forte); background: var(--superficie); color: var(--tinta-2); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; flex: none; white-space: nowrap; }
+.anot-chip[aria-pressed="true"] { background: var(--naval-claro); color: var(--naval); border-color: color-mix(in srgb, var(--naval-2) 40%, transparent); }
+.anot-ajuda { border-top: 1px solid var(--linha); padding: 10px 16px 12px; font-size: 13.5px; color: var(--tinta-2); }
+.anot-ajuda ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+@media (pointer: coarse) { .anot-ferr { min-width: 44px; height: 44px; } .anot-cor { width: 32px; height: 32px; } }
+@media (max-width: 680px) { .anot-ferr[aria-pressed="true"] .anot-rot { display: none; } .anot-ferr { padding: 0 8px; } }
+@container (max-width: 860px) { .anot-ferr[aria-pressed="true"] .anot-rot { display: none; } .anot-ferr { padding: 0 9px; } }
