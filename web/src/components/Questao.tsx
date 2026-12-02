@@ -1,24 +1,38 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BookOpenText, Check, ChevronDown, ChevronUp, FileText, Info, Strikethrough, X } from 'lucide-react';
 import type { Questao, Resposta, Texto } from '../../../shared/types.ts';
 import { DISCIPLINAS, isSimulavel } from '../../../shared/types.ts';
 import { corrigir } from '../../../shared/grading.ts';
 import { Modal, SeloOrigem } from './ui.tsx';
 import { url, urlProvaCurso } from '../backend.ts';
+import { segmentosMarcados } from '../../../shared/marcas.ts';
 
 export function urlProva(arquivo: string) {
   return urlProvaCurso(arquivo);
 }
 
+/** Uma linha de texto com os destaques da prova (negrito, itálico e sublinhado). */
+export function Marcado({ texto }: { texto: string }) {
+  const segs = segmentosMarcados(texto);
+  if (segs.length === 1 && !segs[0].b && !segs[0].i && !segs[0].u) return <>{texto}</>;
+  return <>{segs.map((g, i) => {
+    let el: ReactNode = g.t;
+    if (g.u) el = <u>{el}</u>;
+    if (g.i) el = <em>{el}</em>;
+    if (g.b) el = <strong>{el}</strong>;
+    return <span key={i}>{el}</span>;
+  })}</>;
+}
+
 function Paragrafos({ texto }: { texto: string }) {
-  return <>{texto.split('\n').filter(l => l.trim()).map((l, i) => <p key={i}>{l}</p>)}</>;
+  return <>{texto.split('\n').filter(l => l.trim()).map((l, i) => <p key={i}><Marcado texto={l} /></p>)}</>;
 }
 
 /** Texto como na prova, linha a linha e numerado, porque os itens citam "linha N". */
 function LinhasNumeradas({ texto }: { texto: string }) {
   return (
     <ol className="linhas-numeradas">
-      {texto.split('\n').map((l, i) => <li key={i}><span className="n" aria-hidden>{i + 1}</span><span>{l}</span></li>)}
+      {texto.split('\n').map((l, i) => <li key={i}><span className="n" aria-hidden>{i + 1}</span><span><Marcado texto={l} /></span></li>)}
     </ol>
   );
 }
@@ -45,7 +59,7 @@ export function TextoApoio({ t, inicialRecolhido }: { t: Texto; inicialRecolhido
         {t.figuras.map(f => <div className="figura" key={f.src}><img src={url(f.src)} alt="Figura do texto de apoio" loading="lazy" width={f.w} height={f.h} /></div>)}
       </div>
       <div className="linha mini suave" style={{ marginTop: 6 }}>
-        {t.credito && <span>{t.credito}</span>}
+        {t.credito && <span><Marcado texto={t.credito} /></span>}
         {t.arquivo && <button className="btn btn-fantasma btn-p" onClick={() => setPdf(true)}><FileText size={14} />Ver na prova original{t.pagina ? ` (p. ${t.pagina})` : ''}</button>}
         {t.conteudo.length > 600 && <button className="btn btn-fantasma btn-p" onClick={() => setRecolhido(r => !r)}>{recolhido ? <><ChevronDown size={14} />Mostrar tudo</> : <><ChevronUp size={14} />Recolher</>}</button>}
       </div>
@@ -147,7 +161,7 @@ export function QuestaoView({ q, textos, modo, resposta, onResposta, revelado, o
                 <button type="button" role="radio" aria-checked={resposta === a.letra} disabled={travado}
                   className={`alt ${cls} ${risc ? 'riscada' : ''}`} onClick={() => escolher(a.letra)}>
                   <span className="letra">{cls === 'certa' ? <Check size={16} /> : cls === 'errada' ? <X size={16} /> : a.letra}</span>
-                  <span className="texto-alt">{a.texto}</span>
+                  <span className="texto-alt"><Marcado texto={a.texto} /></span>
                 </button>
                 {!travado && <button type="button" className="btn btn-fantasma btn-icone riscar" title="Riscar alternativa" aria-label={`Riscar alternativa ${a.letra}`}
                   onClick={() => setRiscadas(r => (r.includes(a.letra) ? r.filter(x => x !== a.letra) : [...r, a.letra]))}><Strikethrough size={15} /></button>}
@@ -165,7 +179,7 @@ export function QuestaoView({ q, textos, modo, resposta, onResposta, revelado, o
             return (
               <div className={`item-ce ${est}`} key={i}>
                 <span className="rot">{it.rotulo}</span>
-                <span>{it.texto}</span>
+                <span><Marcado texto={it.texto} /></span>
                 <div className="ce-botoes" role="group" aria-label={`Item ${it.rotulo}`}>
                   {(['C', 'E'] as const).map(v => (
                     <button key={v} type="button" className={`ce-btn ${r === v ? 'on' : ''} ${mostrarGabarito && g === v ? 'gab' : ''}`} aria-pressed={r === v}
@@ -198,7 +212,7 @@ export function QuestaoView({ q, textos, modo, resposta, onResposta, revelado, o
       )}
       {mostrarGabarito && (q.resolucao || q.nota) && (
         <div className="resolucao">
-          {q.resolucao && <><strong>Resolução comentada.</strong> {q.resolucao}</>}
+          {q.resolucao && <><strong>Resolução comentada.</strong> <Marcado texto={q.resolucao} /></>}
           {q.nota && q.status === 'ok' && <div className="mini suave" style={{ marginTop: 6 }}>Nota: {q.nota}</div>}
         </div>
       )}

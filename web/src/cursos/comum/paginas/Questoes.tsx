@@ -1,3 +1,4 @@
+import { semMarcas } from '../../../../../shared/marcas.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Link, useNavigate } from '../../../plataforma/navegacao.tsx';
@@ -125,7 +126,7 @@ export default function Questoes({ favoritas }: { favoritas?: boolean }) {
                       <span className="mini suave" style={{ marginLeft: 'auto', fontFamily: 'var(--mono)', fontSize: 11 }}>{q.id}</span>
                     </div>
                     <div className="mini" style={{ color: 'var(--latao)', fontWeight: 700 }}>{DISCIPLINAS[q.disciplina]} <span className="suave" style={{ fontWeight: 500 }}>· {q.assunto} · {q.dificuldade}</span></div>
-                    <div className="trecho">{q.enunciado || q.itens[0]?.texto}</div>
+                    <div className="trecho">{semMarcas(q.enunciado || q.itens[0]?.texto || "")}</div>
                   </>
                 );
                 return selecao

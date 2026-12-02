@@ -1,3 +1,4 @@
+import { semMarcas } from '../../../../../shared/marcas.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from '../../../plataforma/navegacao.tsx';
 import { CalendarClock, ClipboardList, PartyPopper, Play, Repeat } from 'lucide-react';
@@ -44,7 +45,7 @@ export default function Revisao() {
             {lista.map(i => { const q = porId.get(i.questao_id); if (!q) return null; return (
               <Link key={i.questao_id} to={`/revisao/${q.id}`} className="lista-item" onClick={() => { try { sessionStorage.setItem(SEQ_KEY, JSON.stringify(lista.map(x => x.questao_id))); } catch { /* */ } }}>
                 <SeloOrigem q={q} curto />
-                <span className="pequeno" style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{q.assunto} — {q.enunciado.slice(0, 90)}</span>
+                <span className="pequeno" style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{q.assunto} — {semMarcas(q.enunciado).slice(0, 90)}</span>
                 <span className="etiqueta" title="Caixa de repetição">Nível {Math.min(i.caixa, 5)}/5</span>
                 <span className="mini suave linha" style={{ gap: 4, minWidth: 90 }}><CalendarClock size={13} />{i.proxima ? dataCurta(i.proxima) : 'dominada'}</span>
               </Link>); })}

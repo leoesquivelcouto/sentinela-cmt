@@ -22,12 +22,12 @@ O catálogo reúne **25 cursos em 9 áreas**:
 - Cursos técnicos
 - ENEM e vestibulares
 
-Hoje **três cursos estão completos**: o do Colégio Militar Tiradentes (6º ano), o da SEEDF (Professor de Educação Básica e Pedagogo) e o da PRF (Agente Administrativo), descritos abaixo. Os demais já têm página, identidade visual e a estrutura do ambiente pronta, e serão integrados aos poucos, com o mesmo padrão de revisão de conteúdo.
+Hoje **quatro cursos estão completos**: o do Colégio Militar Tiradentes (6º ano), o da SEEDF (Professor de Educação Básica e Pedagogo), o da PRF (Agente Administrativo) e o da CLDF (Polícia Legislativa: Agente e Inspetor), descritos abaixo. Os demais já têm página, identidade visual e a estrutura do ambiente pronta, e serão integrados aos poucos, com o mesmo padrão de revisão de conteúdo.
 
 | | |
 |---|---|
 | **25 cursos** | catálogo com busca, filtro por área e página própria para cada curso |
-| **3 cursos completos** | Colégio Militar Tiradentes · 6º ano: 1.260 questões, 14 provas oficiais, 99 arquivos<br>SEEDF · Professor e Pedagogo: 1.980 itens de certo ou errado, 6 provas oficiais, 21 arquivos<br>PRF · Agente Administrativo: 720 questões (múltipla escolha e certo ou errado), 3 provas oficiais, 9 arquivos |
+| **4 cursos completos** | Colégio Militar Tiradentes · 6º ano: 1.260 questões, 14 provas oficiais, 99 arquivos<br>SEEDF · Professor e Pedagogo: 1.980 itens de certo ou errado, 6 provas oficiais, 21 arquivos<br>PRF · Agente Administrativo: 720 questões (múltipla escolha e certo ou errado), 3 provas oficiais, 9 arquivos<br>CLDF · Policial Legislativo: 1.116 questões (múltipla escolha e certo ou errado), 4 provas oficiais, 16 arquivos |
 | **Custo zero** | GitHub Pages, Firebase Authentication e Cloud Firestore (plano gratuito) |
 
 ## O catálogo
@@ -36,6 +36,17 @@ Hoje **três cursos estão completos**: o do Colégio Militar Tiradentes (6º an
 - **Identidade por curso.** Cada curso define só uma cor e um ícone. A plataforma gera a capa (gradiente, padrão gráfico da área e textura), os destaques e os selos.
 - **Ambiente de cada curso.** Fica em `/cursos/<curso>`. Os cursos em preparação mostram os módulos que terão (questões, simulados, materiais, caderno de erros e desempenho), sem conteúdo provisório.
 - **Navegação contínua.** Na transição entre o catálogo e o curso, a capa do card vira a capa da página do curso (View Transitions API). Uma seção de vistos recentemente ajuda a voltar ao que se estava estudando.
+
+## Curso disponível: CLDF · Policial Legislativo
+
+Preparação para a **Polícia Legislativa da Câmara Legislativa do Distrito Federal**: Agente (Técnico Legislativo, nível médio, antigo Policial Legislativo) e Inspetor (Consultor Técnico-Legislativo, nível superior em Direito). Os dois últimos concursos tiveram bancas e formatos diferentes, e o curso traz os dois, para os dois cargos.
+
+- **372 questões oficiais** de 4 provas: Cespe/UnB 2005 Policial Legislativo e Inspetor (120 itens de certo ou errado cada) e FCC 2018 Agente (70 questões) e Inspetor (60 questões, com as versões em inglês e em espanhol das questões 29 e 30). Gabaritos oficiais definitivos, com as anulações e alterações publicadas depois dos recursos; as 9 questões anuladas ficam para consulta com a justificativa.
+- **744 questões inéditas:** duas por questão oficial, no formato e estilo da banca (um item certo e um errado no Cespe; cinco alternativas com gabarito balanceado na FCC), cada uma com resolução comentada.
+- **Destaques da prova:** os trechos em itálico, negrito e sublinhado dos cadernos da FCC (que as questões citam, como "o segmento sublinhado") aparecem na tela e no PDF.
+- **Simulados nos formatos dos editais:** FCC Agente (70) e Inspetor (60), só com a prova do cargo escolhido e **pontuação com pesos** (gerais 1; específicos 2 ou 3), e Cespe Policial e Inspetor, com 120 itens (50 + 70), **nota líquida** e os mínimos do Edital n.º 1/2005. O editor ganhou o filtro por prova.
+- **Página "O que cai":** estrutura das quatro provas, vagas e remuneração, critérios de correção (incluindo a nota padronizada da FCC), conteúdo programático, o que mudou na legislação (LC distrital n.º 840/2011, Lei n.º 12.403/2011, Pacote Anticrime, EC n.º 103/2019, Lei n.º 14.133/2021) e os assuntos mais cobrados, calculados a partir do banco.
+- **Biblioteca:** 4 provas, gabaritos definitivos, justificativas e editais de alteração de gabarito, o edital de 2005 e o de 2018 com as três retificações. 40 questões trazem nota de atualização legal.
 
 ## Curso disponível: PRF · Agente Administrativo
 
@@ -131,7 +142,8 @@ web/src/
  │   ├─ comum/               moldura e páginas de estudo compartilhadas (AmbienteCurso)
  │   ├─ cmt-6ano/            configuração do curso do CMT
  │   ├─ seedf-pedagogia/     configuração do curso SEEDF e página "O que cai"
- │   └─ prf-agente-administrativo/  configuração do curso PRF e página "O que cai"
+ │   ├─ prf-agente-administrativo/  configuração do curso PRF e página "O que cai"
+ │   └─ cldf-policial-legislativo/  configuração do curso CLDF e página "O que cai"
  ├─ components/              componentes reutilizáveis (questão, gráficos, folhas, toasts)
  └─ backend.ts               Firebase Authentication + Cloud Firestore (cache offline)
 web/public/                  conteúdo estático dos cursos (questões em JSON, figuras, PDFs)

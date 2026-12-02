@@ -73,6 +73,10 @@ export const DISCIPLINAS: Record<Disciplina, string> = {
   // PRF · Agente Administrativo
   ETI: 'Ética e conduta pública', RL: 'Raciocínio lógico', MAT: 'Matemática (2012)', EST: 'Estatística (2012)', INF: 'Informática',
   LPRF: 'Legislação relativa à PRF', DCO: 'Direito Constitucional', DAD: 'Direito Administrativo', ADMG: 'Administração', ARQ: 'Arquivologia',
+  // CLDF · Policial Legislativo
+  PLEG: 'Lei Orgânica do DF e Regimento Interno da CLDF', RDF: 'Realidade do DF', LSDF: 'Regime jurídico dos servidores do DF',
+  ING: 'Inglês', ESP: 'Espanhol', DPE: 'Direito Penal', DPP: 'Direito Processual Penal', SEGP: 'Legislação de segurança pública',
+  PSOC: 'Primeiros socorros', TPOL: 'Técnicas policiais e segurança',
 };
 export const nomeDisciplina = (d: Disciplina) => DISCIPLINAS[d] ?? d;
 export const DIFICULDADES: Dificuldade[] = ['Fácil', 'Médio', 'Difícil'];

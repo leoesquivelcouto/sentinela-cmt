@@ -5,6 +5,7 @@
 // onde ficam os dados, modelos de simulado, textos da marca — vem daqui.
 import { createContext, useContext, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import type { Questao } from '../../../shared/types.ts';
 
 export interface ModeloSimulado {
   nome: string;
@@ -46,8 +47,19 @@ export interface ConfigCurso {
   minimoTotal?: number;
   /** Explicação dos mínimos do edital e do formato que permite compará-los. */
   textoMinimos?: { completo: string; parcial: string };
-  /** Pontuação ponderada das questões de múltipla escolha (peso por disciplina), como no edital da Funcab. */
-  pesos?: { porDisciplina: Record<string, number>; minimoPercentual: number; descricao: string; totalOficial: number };
+  /**
+   * Pontuação ponderada das questões de múltipla escolha. O peso vem de `peso(q)` (quando depende da prova ou do cargo)
+   * ou de `porDisciplina`. `minimoPercentual` e `totalOficial` só aparecem quando o edital os define em pontos brutos.
+   */
+  pesos?: {
+    porDisciplina?: Record<string, number>;
+    peso?: (q: Questao) => number;
+    minimoPercentual?: number;
+    totalOficial?: number;
+    descricao: string;
+    /** Explicação exibida sob a pontuação (ex.: quando o edital usa nota padronizada). */
+    observacao?: string;
+  };
   /** Texto do atalho da biblioteca no painel. */
   resumoBiblioteca: string;
   /** Páginas extras do curso, exibidas na navegação. */

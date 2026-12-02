@@ -1,3 +1,4 @@
+import { semMarcas } from '../../../../../shared/marcas.ts';
 import { useEffect, useState } from 'react';
 import { Link } from '../../../plataforma/navegacao.tsx';
 import { BarChart3, Clock, Download, Target, TrendingDown, TrendingUp, Trophy } from 'lucide-react';
@@ -75,7 +76,7 @@ export default function Desempenho() {
           <p className="mini suave" style={{ marginTop: 0 }}>Errada duas vezes ou mais.</p>
           {e.maisErradas.length === 0 ? <p className="pequeno suave">Nenhuma questão errada mais de uma vez. Muito bem!</p> : (
             <div className="lista">{e.maisErradas.map((m: any) => { const q = porId.get(m.id); return q && (
-              <Link key={m.id} to={`/questoes/${m.id}`} className="lista-item"><SeloOrigem q={q} curto /><span className="pequeno" style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{q.assunto} — {q.enunciado.slice(0, 70)}</span><span className="etiqueta alerta">{m.erros} erros em {m.tentativas}</span></Link>); })}</div>
+              <Link key={m.id} to={`/questoes/${m.id}`} className="lista-item"><SeloOrigem q={q} curto /><span className="pequeno" style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{q.assunto} — {semMarcas(q.enunciado).slice(0, 70)}</span><span className="etiqueta alerta">{m.erros} erros em {m.tentativas}</span></Link>); })}</div>
           )}
         </section>
       </div>

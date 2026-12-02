@@ -16,6 +16,7 @@ const BASE = REMOTO ?? `http://localhost:${PORTA}/sentinela-cmt`;
 const CMT = BASE + '/cursos/cmt-6ano';
 const SEEDF = BASE + '/cursos/seedf-pedagogia';
 const PRF = BASE + '/cursos/prf-agente-administrativo';
+const CLDF = BASE + '/cursos/cldf-policial-legislativo';
 const { firebaseConfig } = await import('../../web/src/firebase-config.ts');
 const carimbo = Date.now().toString(36);
 const EMAIL_A = `e2e.a.${carimbo}@example.com`, EMAIL_B = `e2e.b.${carimbo}@example.com`, SENHA = 'senha-e2e-local';
@@ -82,7 +83,7 @@ try {
     // cada curso tem página própria; os sem conteúdo mostram o ambiente vazio
     for (const href of cursos) {
       await p.goto(new URL(BASE).origin + href);
-      if (href.endsWith('/cmt-6ano') || href.endsWith('/seedf-pedagogia') || href.endsWith('/prf-agente-administrativo')) continue;
+      if (href.endsWith('/cmt-6ano') || href.endsWith('/seedf-pedagogia') || href.endsWith('/prf-agente-administrativo') || href.endsWith('/cldf-policial-legislativo')) continue;
       await p.getByText('Este curso ainda não tem conteúdo publicado').waitFor();
       esperar(await p.locator('.modulo-vazio').count() === 5, `módulos ausentes em ${href}`);
     }
@@ -413,10 +414,100 @@ try {
     esperar(falhas === 0, `${falhas} arquivos da biblioteca PRF não abrem`);
   });
 
+  // ---------------------------------------------------------------- curso CLDF · Policial Legislativo
+  await passo('CLDF: curso abre com banco próprio, progresso separado e página "O que cai"', async () => {
+    await p.goto(CLDF + '/');
+    await p.locator('.heroi').waitFor({ timeout: 30000 });
+    const b = await api(p, 'GET', '/api/banco');
+    esperar(b.questoes.length === 1116 && b.questoes.every(q => q.id.startsWith('CLDF')), `banco CLDF com ${b.questoes.length} questões`);
+    esperar(b.questoes.filter(q => q.tipo === 'me').length === 396 && b.questoes.filter(q => q.tipo === 'ce').length === 720, 'formatos do banco CLDF');
+    const pr = await api(p, 'GET', '/api/progresso');
+    esperar(Object.keys(pr.ultimo).length === 0, 'progresso de outro curso apareceu no curso CLDF');
+    await p.getByRole('link', { name: 'O que cai' }).first().click();
+    await p.getByRole('heading', { name: /O que cai na prova da Polícia Legislativa/ }).waitFor();
+    await p.getByText(/Assuntos que mais caíram/).waitFor();
+    await p.screenshot({ path: path.join(capturas, '13-cldf-edital.png') });
+  });
+
+  await passo('CLDF: destaques da FCC (itálico e sublinhado) e item de certo ou errado', async () => {
+    await p.goto(CLDF + '/questoes/CLDF18A-002');
+    await p.locator('.alternativas').waitFor();
+    esperar(await p.locator('.alt').count() === 5, 'questão da FCC sem 5 alternativas');
+    const enun = p.locator('.enunciado').first();
+    esperar(await enun.locator('u').count() > 0 && await enun.locator('em').count() > 0, 'sublinhado/itálico da prova não renderizados');
+    esperar(!(await enun.innerText()).includes('__') && !(await enun.innerText()).includes('*'), 'marcas cruas no enunciado');
+    await p.locator('.alt').first().click();
+    await p.getByRole('button', { name: /Responder/ }).first().click();
+    await p.locator('.feedback').first().waitFor();
+    await p.screenshot({ path: path.join(capturas, '14-cldf-fcc.png') });
+    await p.goto(CLDF + '/questoes/CLDF05P-001');
+    await p.locator('.item-ce .ce-btn').first().click();
+    await p.getByRole('button', { name: /Responder/ }).first().click();
+    await p.locator('.feedback').first().waitFor();
+    const pr = await api(p, 'GET', '/api/progresso');
+    esperar('CLDF18A-002' in pr.ultimo && 'CLDF05P-001' in pr.ultimo, 'respostas não registradas no curso CLDF');
+  });
+
+  await passo('CLDF: simulado no formato FCC · Inspetor (60 questões) com pesos por cargo', async () => {
+    await p.goto(CLDF + '/simulados/novo');
+    await p.getByRole('button', { name: /Formato FCC · Inspetor/ }).click();
+    await p.getByText('Composição possível.').waitFor();
+    await p.getByRole('button', { name: /Começar simulado/ }).click();
+    await p.waitForURL(/\/simulados\/(?!novo)[\w-]+$/);
+    const id = p.url().split('/').pop();
+    await p.getByText('0 de 60 respondidas').waitFor();
+    const s = await api(p, 'GET', `/api/simulados/${id}`);
+    const b = await api(p, 'GET', '/api/banco');
+    const por = new Map(b.questoes.map(q => [q.id, q]));
+    const sel = s.questoes.map(q => por.get(q));
+    esperar(sel.length === 60 && sel.every(q => q.tipo === 'me' && q.prova === '2018 · FCC · Inspetor'), 'simulado FCC com questões de outra prova');
+    esperar(sel.filter(q => q.disciplina === 'LP').length === 15 && sel.filter(q => q.disciplina === 'SEGP').length === 6, 'composição por matéria incorreta');
+    await p.locator('.alt').first().click();
+    await p.getByText(/1 de 60 respondidas/).waitFor();
+    await p.getByRole('button', { name: /Finalizar simulado/ }).click();
+    await p.getByRole('button', { name: /Finalizar e ver resultado/ }).click();
+    await p.getByRole('heading', { name: 'Pontuação ponderada' }).waitFor();
+    await p.getByText(/de 120 pontos possíveis/).waitFor();
+    await p.getByText(/nota padronizada/).first().waitFor();
+    esperar(await p.getByRole('heading', { name: 'Nota líquida' }).count() === 0, 'nota líquida num simulado só de múltipla escolha');
+    await p.screenshot({ path: path.join(capturas, '15-cldf-fcc-resultado.png'), fullPage: true });
+  });
+
+  await passo('CLDF: simulado no formato Cespe · Policial (50 + 70 itens) com mínimos de 2005', async () => {
+    await p.goto(CLDF + '/simulados/novo');
+    await p.getByRole('button', { name: /Formato Cespe · Policial/ }).click();
+    await p.getByText('Composição possível.').waitFor();
+    await p.getByRole('button', { name: /Começar simulado/ }).click();
+    await p.waitForURL(/\/simulados\/(?!novo)[\w-]+$/);
+    const id = p.url().split('/').pop();
+    await p.getByText('0 de 120 respondidas').waitFor();
+    const s = await api(p, 'GET', `/api/simulados/${id}`);
+    const b = await api(p, 'GET', '/api/banco');
+    const por = new Map(b.questoes.map(q => [q.id, q]));
+    const sel = s.questoes.map(q => por.get(q));
+    const n = a => sel.filter(q => q.subassunto === a).length;
+    esperar(sel.every(q => q.tipo === 'ce' && q.prova === '2005 · Cespe/UnB · Policial Legislativo') && n('Conhecimentos básicos') === 50 && n('Conhecimentos específicos') === 70, 'composição Cespe incorreta');
+    await p.locator('.item-ce .ce-btn').first().click();
+    await p.getByRole('button', { name: /Finalizar simulado/ }).click();
+    await p.getByRole('button', { name: /Finalizar e ver resultado/ }).click();
+    await p.getByRole('heading', { name: 'Nota líquida' }).waitFor();
+    await p.getByText(/Mínimos do Edital n.º 1\/2005/).waitFor();
+  });
+
+  await passo('CLDF: biblioteca com provas, gabaritos e editais', async () => {
+    await p.goto(CLDF + '/biblioteca');
+    await p.getByText('Provas anteriores').waitFor();
+    const m = await api(p, 'GET', '/api/biblioteca');
+    esperar(m.arquivos.length === 16, `${m.arquivos.length} arquivos`);
+    let falhas = 0;
+    for (const a of m.arquivos) { const rr = await p.request.head(new URL(BASE).origin + a.url); if (rr.status() !== 200) falhas++; }
+    esperar(falhas === 0, `${falhas} arquivos da biblioteca CLDF não abrem`);
+  });
+
   await passo('tema escuro e celular sem rolagem horizontal', async () => {
     const m = await ctx.newPage();
     await m.setViewportSize({ width: 390, height: 844 });
-    for (const rota of ['/', '/cursos/enem', '/conta', '/cursos/cmt-6ano', '/cursos/cmt-6ano/questoes', '/cursos/cmt-6ano/simulados/novo', '/cursos/cmt-6ano/biblioteca', '/cursos/cmt-6ano/desempenho', `/cursos/cmt-6ano/simulados/${simId}`, '/cursos/seedf-pedagogia', '/cursos/seedf-pedagogia/edital', '/cursos/seedf-pedagogia/questoes/SE22A-008', '/cursos/seedf-pedagogia/biblioteca', '/cursos/prf-agente-administrativo', '/cursos/prf-agente-administrativo/edital', '/cursos/prf-agente-administrativo/questoes/PRF14A-019', '/cursos/prf-agente-administrativo/questoes/PRF12C-061']) {
+    for (const rota of ['/', '/cursos/enem', '/conta', '/cursos/cmt-6ano', '/cursos/cmt-6ano/questoes', '/cursos/cmt-6ano/simulados/novo', '/cursos/cmt-6ano/biblioteca', '/cursos/cmt-6ano/desempenho', `/cursos/cmt-6ano/simulados/${simId}`, '/cursos/seedf-pedagogia', '/cursos/seedf-pedagogia/edital', '/cursos/seedf-pedagogia/questoes/SE22A-008', '/cursos/seedf-pedagogia/biblioteca', '/cursos/prf-agente-administrativo', '/cursos/prf-agente-administrativo/edital', '/cursos/prf-agente-administrativo/questoes/PRF14A-019', '/cursos/prf-agente-administrativo/questoes/PRF12C-061', '/cursos/cldf-policial-legislativo', '/cursos/cldf-policial-legislativo/edital', '/cursos/cldf-policial-legislativo/questoes/CLDF18I-021', '/cursos/cldf-policial-legislativo/simulados/novo']) {
       await m.goto(BASE + rota);
       await m.waitForTimeout(700);
       const larg = await m.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

@@ -1,3 +1,4 @@
+import { semMarcas } from '../../../../../shared/marcas.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Link, useNavigate } from '../../../plataforma/navegacao.tsx';
@@ -140,7 +141,7 @@ export default function QuestaoPagina({ contexto = 'pratica' }: { contexto?: 'pr
               <div className="coluna" style={{ gap: 8 }}>
                 {relacionadas.map(r => (
                   <Link key={r.id} to={`/questoes/${r.id}`} className="linha pequeno" style={{ gap: 8 }}>
-                    <SeloOrigem q={r} curto /><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.enunciado.slice(0, 70) || r.id}</span>
+                    <SeloOrigem q={r} curto /><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{semMarcas(r.enunciado).slice(0, 70) || r.id}</span>
                   </Link>
                 ))}
               </div>

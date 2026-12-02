@@ -9,7 +9,7 @@
 import type { ComponentType } from 'react';
 import {
   Apple, Atom, BadgeCheck, Banknote, BookOpenCheck, FileStack, Briefcase, Building2, Code, Flame, Gavel, GraduationCap, HardHat, HeartPulse,
-  Landmark, Laptop, Library, type LucideIcon, Medal, Monitor, PenLine, Scale, School, Shield, ShieldCheck, Siren, Users,
+  Landmark, Laptop, Library, type LucideIcon, Medal, Monitor, PenLine, Scale, School, Shield, ShieldCheck, ShieldHalf, Siren, Users,
 } from 'lucide-react';
 
 export type Padrao = 'contorno' | 'grade' | 'diagonal' | 'circulos' | 'ondas' | 'pontos';
@@ -64,6 +64,13 @@ export const CURSOS: Curso[] = [
   { slug: 'colegios-militares-exercito', titulo: 'Colégios Militares do Exército · 6º ano', subtitulo: 'Concurso de admissão · SCMB', categoria: 'escolar', icone: Medal, matiz: 95, descricao: 'Preparação para o concurso de admissão ao 6º ano dos Colégios Militares do Sistema Colégio Militar do Brasil.', termos: ['cmb', 'exército', 'colégio militar'] },
   { slug: 'reforco-fundamental', titulo: 'Reforço · Ensino Fundamental II', subtitulo: '6º ao 9º ano', categoria: 'escolar', icone: BookOpenCheck, matiz: 200, descricao: 'Revisão dos conteúdos do 6º ao 9º ano do Ensino Fundamental.', termos: ['escola', 'fundamental'] },
 
+  {
+    slug: 'cldf-policial-legislativo', titulo: 'CLDF · Policial Legislativo', subtitulo: 'Câmara Legislativa do DF · Agente e Inspetor', categoria: 'seguranca', icone: ShieldHalf, matiz: 235,
+    descricao: 'Provas da Polícia Legislativa da CLDF (Cespe 2005 e FCC 2018, Agente e Inspetor) com gabarito oficial, duas questões inéditas por questão, simulados nos dois formatos e o mapa do que cai.',
+    termos: ['cldf', 'câmara legislativa', 'polícia legislativa', 'policial legislativo', 'agente de polícia legislativa', 'inspetor', 'técnico legislativo', 'consultor técnico-legislativo', 'fcc', 'cespe', 'cebraspe', 'df', 'brasília', 'lei orgânica', 'regimento interno', 'direito penal', 'processo penal', 'múltipla escolha', 'certo ou errado'],
+    numeros: [{ valor: '1.116', rotulo: 'questões' }, { valor: '4', rotulo: 'provas oficiais' }, { valor: '16', rotulo: 'arquivos' }],
+    modulo: () => import('../cursos/cldf-policial-legislativo/CursoCLDF.tsx'),
+  },
   { slug: 'soldado-pm', titulo: 'Soldado da Polícia Militar', subtitulo: 'Concursos estaduais', categoria: 'seguranca', icone: Siren, matiz: 220, descricao: 'Preparação para os concursos de soldado das polícias militares estaduais.', termos: ['pm', 'polícia militar', 'soldado'] },
   { slug: 'policia-civil', titulo: 'Polícia Civil · Agente e Escrivão', subtitulo: 'Concursos estaduais', categoria: 'seguranca', icone: BadgeCheck, matiz: 250, descricao: 'Preparação para os cargos de agente e escrivão das polícias civis.', termos: ['pc', 'agente', 'escrivão'] },
   { slug: 'prf', titulo: 'Polícia Rodoviária Federal', subtitulo: 'Policial Rodoviário Federal', categoria: 'seguranca', icone: Shield, matiz: 210, descricao: 'Preparação para o concurso de Policial Rodoviário Federal.', termos: ['prf', 'federal'] },

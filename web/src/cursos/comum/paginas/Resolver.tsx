@@ -1,3 +1,4 @@
+import { semMarcas } from '../../../../../shared/marcas.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Link, useNavigate } from '../../../plataforma/navegacao.tsx';
@@ -24,20 +25,22 @@ function notaLiquida(qs: Questao[], corr: Record<string, Correcao>) {
 
 /** Pontuação ponderada (peso por disciplina) das questões de múltipla escolha, com o mínimo percentual do edital. */
 function PontuacaoPonderada({ qs, corr, pesos }: { qs: Questao[]; corr: Record<string, Correcao>; pesos: NonNullable<ConfigCurso['pesos']> }) {
-  const peso = (q: Questao) => pesos.porDisciplina[q.disciplina] ?? 1;
+  const peso = (q: Questao) => pesos.peso?.(q) ?? pesos.porDisciplina?.[q.disciplina] ?? 1;
   const max = qs.reduce((s, q) => s + peso(q), 0);
   const obtido = qs.reduce((s, q) => s + (corr[q.id].correta ? peso(q) : 0), 0);
   const p = max ? obtido / max : 0;
-  const ok = p >= pesos.minimoPercentual;
+  const minimo = pesos.minimoPercentual;
+  const ok = minimo != null && p >= minimo;
   const fmt = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
   return (
     <section className="cartao pad" style={{ marginTop: 16 }}>
       <div className="cartao-titulo"><h3>Pontuação ponderada</h3><span className="mini suave">{pesos.descricao}</span></div>
       <div className="linha" style={{ gap: 28, alignItems: 'baseline' }}>
-        <div><div className="numero" style={{ fontSize: 34 }}>{fmt(obtido)}</div><div className="mini suave">de {fmt(max)} pontos possíveis{max !== pesos.totalOficial ? ` (a prova completa vale ${pesos.totalOficial})` : ''}</div></div>
+        <div><div className="numero" style={{ fontSize: 34 }}>{fmt(obtido)}</div><div className="mini suave">de {fmt(max)} pontos possíveis{pesos.totalOficial != null && max !== pesos.totalOficial ? ` (a prova completa vale ${pesos.totalOficial})` : ''}</div></div>
         <div className="pequeno">{pct(p)} dos pontos</div>
-        <span className={`etiqueta ${ok ? 'ok' : ''}`}>{ok ? `Acima do mínimo de ${pct(pesos.minimoPercentual)}` : `Abaixo do mínimo de ${pct(pesos.minimoPercentual)}`}</span>
+        {minimo != null && <span className={`etiqueta ${ok ? 'ok' : ''}`}>{ok ? `Acima do mínimo de ${pct(minimo)}` : `Abaixo do mínimo de ${pct(minimo)}`}</span>}
       </div>
+      {pesos.observacao && <p className="mini suave" style={{ marginTop: 8 }}>{pesos.observacao}</p>}
     </section>
   );
 }
@@ -328,7 +331,7 @@ function Resultado({ sim }: { sim: any }) {
                     <span className="numero" style={{ width: 28 }}>{i + 1}</span>
                     <span className={`estado-ponto ${!c.respondida ? 'nao' : c.correta ? 'ok' : 'nok'}`} />
                     <SeloOrigem q={q} curto />
-                    <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} className="pequeno">{q.assunto} — {(q.enunciado || q.itens[0]?.texto || "").slice(0, 90)}</span>
+                    <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} className="pequeno">{q.assunto} — {semMarcas(q.enunciado || q.itens[0]?.texto || "").slice(0, 90)}</span>
                     <span className="mini suave">{duracao(est.tempos?.[q.id])}</span>
                     <span className="etiqueta">{!c.respondida ? 'Em branco' : q.tipo === 'ce' ? `${Math.round(c.pontos * q.itens.length)}/${q.itens.length} itens` : `${est.respostas[q.id]} · gab. ${q.gabarito}`}</span>
                   </button>

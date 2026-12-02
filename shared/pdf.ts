@@ -2,6 +2,7 @@
 import type { Questao, Texto } from './types.ts';
 import { DISCIPLINAS } from './types.ts';
 import { gabaritoTexto } from './grading.ts';
+import { segmentosMarcados } from './marcas.ts';
 
 export interface OpcoesPdf {
   titulo: string;
@@ -24,9 +25,20 @@ export const FORA_ROBOTO = /[←-⇿∀-⋿■-◿☀-➿ʹϘ-ϡ]/;
 const FORA_ROBOTO_G = new RegExp(`(${FORA_ROBOTO.source}+)`, 'g');
 
 /** Divide o texto em trechos, trocando a fonte só onde a Roboto não tem o glifo. */
-export function rico(s: string): string | any[] {
+function fontes(s: string): string | any[] {
   if (!FORA_ROBOTO.test(s)) return s;
   return s.split(FORA_ROBOTO_G).filter(Boolean).map(p => (FORA_ROBOTO.test(p) ? { text: p, font: 'Simbolos' } : p));
+}
+
+/** Texto pronto para o pdfmake: destaques da prova (negrito, itálico, sublinhado) e fonte de apoio para símbolos. */
+export function rico(s: string): string | any[] {
+  const segs = s.includes('\n') ? null : segmentosMarcados(s);
+  if (!segs || (segs.length === 1 && !segs[0].b && !segs[0].i && !segs[0].u)) return fontes(s);
+  return segs.map(g => {
+    const estilo = { ...(g.b && { bold: true }), ...(g.i && { italics: true }), ...(g.u && { decoration: 'underline' }) };
+    const f = fontes(g.t);
+    return Object.keys(estilo).length ? { text: f, ...estilo } : f;
+  });
 }
 
 function paragrafos(texto: string, estilo?: Record<string, unknown>) {
@@ -86,13 +98,13 @@ export function montarPdf(questoes: Questao[], textos: Record<string, Texto>, o:
         if (t.linhasNumeradas) {
           // como na prova: uma linha por linha do original, com o número ao lado (os itens citam "linha N")
           corpo.push({
-            table: { widths: [16, '*'], body: t.conteudo.split('\n').map((l, i) => [{ text: String(i + 1), fontSize: 7, color: COR.suave, alignment: 'right' }, { text: l, fontSize: 9.5 }]) },
+            table: { widths: [16, '*'], body: t.conteudo.split('\n').map((l, i) => [{ text: String(i + 1), fontSize: 7, color: COR.suave, alignment: 'right' }, { text: rico(l), fontSize: 9.5 }]) },
             layout: { hLineWidth: () => 0, vLineWidth: () => 0, paddingTop: () => 0.4, paddingBottom: () => 0.4, paddingLeft: () => 2, paddingRight: () => 3 },
           });
         } else corpo.push(...paragrafos(t.conteudo, { fontSize: 9.5, lineHeight: 1.15 }));
         for (const f of t.figuras) corpo.push(imagem(f.src, f.w, imagens, 420));
         const nota = [t.credito, t.arquivo ? `Prova original: ${t.arquivo}${t.pagina ? `, p. ${t.pagina}` : ''}` : null].filter(Boolean).join(' · ');
-        if (nota) corpo.push({ text: nota, fontSize: 7.5, color: COR.suave, margin: [0, 2, 0, 0] });
+        if (nota) corpo.push({ text: rico(nota), fontSize: 7.5, color: COR.suave, margin: [0, 2, 0, 0] });
         conteudo.push({ table: { widths: ['*'], body: [[{ stack: corpo, margin: [6, 5, 6, 5] }]] }, layout: { fillColor: () => COR.fundo, hLineColor: () => COR.linha, vLineColor: () => COR.linha }, margin: [0, 8, 0, 4] });
       }
       // cabeçalho da questão

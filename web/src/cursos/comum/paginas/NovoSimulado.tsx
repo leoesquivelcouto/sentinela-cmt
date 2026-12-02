@@ -23,14 +23,14 @@ const MODOS = [
 interface Estado {
   titulo: string; origem: 'todas' | 'real' | 'inedita' | 'mix'; propReal: number; total: number; dist: Dist;
   disciplinas: Disciplina[]; porMateria: Record<string, number>; porAssunto: Record<string, number>; porArea: Record<string, number>;
-  anos: number[]; dificuldades: string[]; distDificuldade: boolean; porDificuldade: Record<string, number>;
+  anos: number[]; provas: string[]; dificuldades: string[]; distDificuldade: boolean; porDificuldade: Record<string, number>;
   situacao: Situacao[]; incluirDependentes: boolean; tipos: ('me' | 'ce')[];
   modo: string; cronometro: boolean; limite: number | null; permitirPausa: boolean; ordem: 'agrupada' | 'aleatoria' | 'prova';
 }
 
 const inicialBase: Omit<Estado, 'disciplinas' | 'porMateria'> = {
   titulo: 'Meu simulado', origem: 'todas', propReal: 50, total: 20, dist: 'materia', porAssunto: {}, porArea: {},
-  anos: [], dificuldades: [], distDificuldade: false, porDificuldade: { 'Fácil': 6, 'Médio': 8, 'Difícil': 6 }, situacao: [], incluirDependentes: true, tipos: [],
+  anos: [], provas: [], dificuldades: [], distDificuldade: false, porDificuldade: { 'Fácil': 6, 'Médio': 8, 'Difícil': 6 }, situacao: [], incluirDependentes: true, tipos: [],
   modo: 'prova', cronometro: true, limite: null, permitirPausa: true, ordem: 'agrupada',
 };
 
@@ -73,7 +73,7 @@ export default function NovoSimulado() {
     const filtros: FiltroQuestoes = {
       origem: s.origem === 'mix' || s.origem === 'todas' ? 'todas' : s.origem,
       disciplinas: s.dist === 'materia' ? (Object.entries(s.porMateria).filter(([, n]) => n > 0).map(([k]) => k) as any) : s.disciplinas,
-      anos: s.anos.length ? s.anos : undefined, dificuldades: !s.distDificuldade && s.dificuldades.length ? (s.dificuldades as any) : undefined,
+      anos: s.anos.length ? s.anos : undefined, provas: s.provas.length ? s.provas : undefined, dificuldades: !s.distDificuldade && s.dificuldades.length ? (s.dificuldades as any) : undefined,
       situacao: s.situacao.length ? s.situacao : undefined, incluirDependentes: s.incluirDependentes ? undefined : false,
       tipos: s.tipos.length ? s.tipos : undefined,
     };
@@ -157,7 +157,7 @@ export default function NovoSimulado() {
                   <div className="coluna">
                     {cfgCurso.areas.map(a => <div key={a.id} className="linha"><Num v={s.porArea[a.id] ?? 0} set={n => set({ porArea: { ...s.porArea, [a.id]: n } })} rotulo={`Itens de ${a.nome}`} /><span>{a.nome}<span className="mini suave"> · {a.itens} na prova</span></span></div>)}
                     <span className="pequeno">Total: <strong>{somaArea}</strong></span>
-                    <span className="ajuda">Cada área reúne todas as matérias que a banca agrupa nela (ex.: Português, informática, Direito Administrativo e DF em conhecimentos básicos).</span>
+                    <span className="ajuda">Cada área reúne todas as matérias que a banca agrupa nela no edital.</span>
                   </div>
                 )}
                 {s.dist === 'auto' && (
@@ -194,6 +194,11 @@ export default function NovoSimulado() {
                 <div className="coluna" style={{ gap: 14 }}>
                   <div><span className="rotulo">Anos das provas (vazio = todos)</span>
                     <div className="chips" style={{ marginTop: 6 }}>{op.anos.map(a => <button key={a} className="chip" style={{ fontSize: 12.5, padding: '5px 10px' }} aria-pressed={s.anos.includes(a)} onClick={() => set({ anos: s.anos.includes(a) ? s.anos.filter(x => x !== a) : [...s.anos, a] })}>{a}</button>)}</div></div>
+                  {op.provas.length > op.anos.length && (
+                    <div><span className="rotulo">Provas (vazio = todas)</span>
+                      <div className="chips" style={{ marginTop: 6 }}>{op.provas.map(p => <button key={p} className="chip" style={{ fontSize: 12.5, padding: '5px 10px' }} aria-pressed={s.provas.includes(p)} onClick={() => set({ provas: s.provas.includes(p) ? s.provas.filter(x => x !== p) : [...s.provas, p] })}>{p}</button>)}</div>
+                      <span className="ajuda">Inéditas entram junto com a prova em que se baseiam.</span></div>
+                  )}
                   <div><span className="rotulo">Dificuldade</span>
                     <div className="chips" style={{ marginTop: 6 }}>
                       <button className="chip" aria-pressed={!s.distDificuldade && !s.dificuldades.length} onClick={() => set({ distDificuldade: false, dificuldades: [] })}>Qualquer</button>
